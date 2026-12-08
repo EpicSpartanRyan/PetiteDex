@@ -7,6 +7,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import func
 from sqlmodel import Session, col, select
 
+from core.i18n import resolve_lang, strings
 from core.recipes import (
     NeighborView,
     RecipeView,
@@ -14,6 +15,7 @@ from core.recipes import (
     decode_tags,
     facet_counts,
     filter_recipes,
+    slugify,
 )
 from dependencies.database import SessionDep
 from models.recipe import IngredientPool, Recipe, RecipeNeighbor, RecipeSlot
@@ -64,6 +66,7 @@ def _views(session: Session, recipes: Sequence[Recipe]) -> list[RecipeView]:
                 quality=r.quality,
                 category=r.category,
                 method=r.method,
+                method_slug=slugify(r.method),
                 level=r.level,
                 energy=r.energy,
                 price=r.price,
@@ -113,6 +116,7 @@ async def list_recipes(
         query=q or None,
         effect_family=effect or None,
     )
+    lang = resolve_lang(request.cookies.get("petitedex-lang"))
     return templates.TemplateResponse(
         request,
         "recipes.html",
@@ -126,6 +130,8 @@ async def list_recipes(
             "method": method or "",
             "effect": effect or "",
             "frontend": FRONTEND,
+            "t": strings(lang),
+            "lang": lang,
         },
     )
 
@@ -133,16 +139,17 @@ async def list_recipes(
 @router.get("/recipes/{slug}", response_class=HTMLResponse)
 async def recipe_detail(request: Request, session: SessionDep, slug: str):
     recipe = session.exec(select(Recipe).where(Recipe.slug == slug)).first()
+    lang = resolve_lang(request.cookies.get("petitedex-lang"))
     if recipe is None:
         return templates.TemplateResponse(
             request,
             "recipe_404.html",
-            {"slug": slug, "frontend": FRONTEND},
+            {"slug": slug, "frontend": FRONTEND, "t": strings(lang), "lang": lang},
             status_code=404,
         )
     view = _views(session, [recipe])[0]
     return templates.TemplateResponse(
         request,
         "recipe_detail.html",
-        {"recipe": view, "frontend": FRONTEND},
+        {"recipe": view, "frontend": FRONTEND, "t": strings(lang), "lang": lang},
     )

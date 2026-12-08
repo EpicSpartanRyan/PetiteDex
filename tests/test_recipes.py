@@ -2,6 +2,7 @@ from conftest import test_engine
 from sqlalchemy import func
 from sqlmodel import Session, select
 
+from core.i18n import resolve_lang, strings
 from core.recipes import RecipeView, filter_recipes, normalize_level, slugify
 from models.recipe import Ingredient, IngredientPool, Recipe, RecipeNeighbor, RecipeSlot
 
@@ -75,7 +76,8 @@ def test_detail_renders(client):
 def test_detail_not_found(client):
     response = client.get("/recipes/no-existe")
     assert response.status_code == 404
-    assert "no existe" in response.text
+    assert "Receta no encontrada" in response.text
+    assert "no-existe" in response.text
 
 
 def test_slugify():
@@ -98,6 +100,7 @@ def test_filter_recipes_pure():
         quality="Common",
         category="Simple",
         method="Oven",
+        method_slug="oven",
         energy=10,
         price=5,
         learn_mastery=1,
@@ -111,6 +114,7 @@ def test_filter_recipes_pure():
         quality="Rare",
         category="Banquet",
         method="Cooking Pot",
+        method_slug="cooking-pot",
         energy=20,
         price=9,
         learn_mastery=1,
@@ -120,3 +124,40 @@ def test_filter_recipes_pure():
     assert filter_recipes([a, b], quality="Rare") == [b]
     assert filter_recipes([a, b], query="pie") == [a]
     assert filter_recipes([a, b]) == [a, b]
+
+
+def test_method_images_served(client):
+    for name in ("cooking-pot", "oven", "blender"):
+        response = client.get(f"/static/img/method-{name}.webp")
+        assert response.status_code == 200
+        assert "image/webp" in response.headers["content-type"]
+
+
+def test_list_shows_dish_images(client):
+    response = client.get("/recipes")
+    assert "/static/img/method-cooking-pot.webp" in response.text
+    assert 'class="dish"' in response.text
+
+
+def test_language_english(client):
+    response = client.get("/recipes", cookies={"petitedex-lang": "en"})
+    assert response.status_code == 200
+    assert "Recipe Book" in response.text
+    assert "153 of 153 recipes" in response.text
+    assert "Search dishes or ingredients" in response.text
+
+
+def test_language_english_detail(client):
+    response = client.get("/recipes/grain-porridge", cookies={"petitedex-lang": "en"})
+    assert response.status_code == 200
+    assert "Details" in response.text
+    assert "Ingredients" in response.text
+
+
+def test_resolve_lang():
+    assert resolve_lang("en") == "en"
+    assert resolve_lang("EN") == "en"
+    assert resolve_lang(None) == "es"
+    assert resolve_lang("fr") == "es"
+    assert strings("en")["title"] == "Recipe Book"
+    assert strings("es")["title"] == "Recetario"

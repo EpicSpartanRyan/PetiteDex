@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="{{ lang }}" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Receta no encontrada — PetiteDex</title>
+  <title>{{ t.not_found_title }} — PetiteDex</title>
   <script>
     (function () {
       var saved = null;
@@ -41,8 +41,8 @@
   </style>
 </head>
 <body>
-  <h1>Esa receta no existe</h1>
-  <p>No hay ninguna receta con el identificador “{{ slug }}”.</p>
-  <p><a href="/recipes">← Volver a recetas</a></p>
+  <h1>{{ t.not_found_title }}</h1>
+  <p>{{ t.not_found_body }} ({{ slug }})</p>
+  <p><a href="/recipes">{{ t.back_to_book }}</a></p>
 </body>
 </html>

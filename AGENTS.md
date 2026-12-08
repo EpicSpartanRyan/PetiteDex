@@ -80,6 +80,11 @@ database file, and nothing the user did not ask for.
   disallowed fragment was fetched.
 - New seams: `GET /recipes` and `GET /recipes/{slug}` (404 page when the
   slug is unknown). Test at the public endpoint, never at internals.
+- Dish art is original illustration, one per cooking method, in
+  `app/static/img/method-<slug>.webp`, served at `/static`; each card
+  shows it in a circular frame. The pages are bilingual (es/en) via
+  `app/core/i18n.py`; the sidebar language select stores the choice in
+  the `petitedex-lang` cookie.
 
 ## MCP servers
 

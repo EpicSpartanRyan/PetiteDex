@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="{{ lang }}" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Recetario — PetiteDex</title>
+  <title>{{ t.title }} — PetiteDex</title>
   <script>
     (function () {
       var saved = null;
@@ -46,7 +46,10 @@
     .nav a.active { background: var(--primario); color: #fff; }
     .nav span { color: var(--suave); font-weight: 500; cursor: default; }
     .soon { font-size: 0.75rem; font-weight: 600; background: var(--fondo); color: var(--suave); border-radius: 999px; padding: 2px 8px; }
-    .sidebar .theme-toggle { margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 600; color: var(--texto); }
+    .sidebar-foot { margin-top: auto; display: grid; gap: 14px; }
+    .lang-select { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; color: var(--texto); }
+    .lang-select select { font: inherit; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 8px 10px; width: 100%; }
+    .sidebar .theme-toggle { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 600; color: var(--texto); }
     .switch { position: relative; display: inline-block; width: 52px; height: 28px; }
     .switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
     .switch .track { position: absolute; inset: 0; background: var(--secundario); border-radius: 999px; transition: background 0.2s; }
@@ -81,14 +84,14 @@
     .card { position: relative; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgb(15 23 42 / 0.05); }
     .card .badge { display: inline-block; background: var(--primario); color: #fff; font-size: 0.8rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; margin-bottom: 12px; }
     .card-main { display: block; color: inherit; text-decoration: none; text-align: center; }
-    .disc { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 12px; background: var(--fondo); border: 2px solid var(--primario); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; color: var(--primario); }
-    .card.unlocked .disc { background: var(--primario); color: #fff; }
+    .dish { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primario); display: block; margin: 0 auto 12px; background: #F7E9C8; }
+    .card.unlocked .dish { border-color: var(--secundario); box-shadow: 0 0 0 3px var(--secundario); }
     .card-title { display: block; font-size: 1.02rem; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
     .card-meta { display: block; color: var(--suave); font-size: 0.9rem; }
     .toggle { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--borde); background: var(--fondo); cursor: pointer; padding: 0; color: transparent; font-size: 0.85rem; line-height: 1; }
     .toggle[aria-pressed="true"] { background: var(--primario); border-color: var(--primario); color: #fff; }
     .grid.list .card-main { display: flex; align-items: center; gap: 16px; text-align: left; }
-    .grid.list .disc { width: 56px; height: 56px; margin: 0; font-size: 1.4rem; flex: none; }
+    .grid.list .dish { width: 56px; height: 56px; margin: 0; flex: none; }
     .grid.list .card .badge { margin-bottom: 0; }
     .empty { color: var(--suave); text-align: center; padding: 32px 0; }
     footer { text-align: center; color: var(--suave); font-size: 0.85rem; margin-top: 40px; }
@@ -97,7 +100,7 @@
       .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; border-right: none; border-bottom: 1px solid var(--borde); padding: 12px 16px; gap: 12px; }
       .sidebar nav { flex: 1 1 100%; }
       .nav { display: flex; flex-wrap: wrap; }
-      .sidebar .theme-toggle { margin-top: 0; }
+      .sidebar-foot { margin-top: 0; }
       .content { padding: 20px 16px 48px; }
     }
   </style>
@@ -107,95 +110,103 @@
     <aside class="sidebar">
       <a class="brand" href="/"><span class="planet" aria-hidden="true"></span>PetiteDex</a>
       <nav>
-        <p class="nav-section">Guías</p>
+        <p class="nav-section">{{ t.nav_guides }}</p>
         <ul class="nav">
-          <li><a href="/">Inicio</a></li>
-          <li><a href="/recipes" class="active">Recetas</a></li>
-          <li><span>Flores <em class="soon">pronto</em></span></li>
-          <li><span>Vecinos <em class="soon">pronto</em></span></li>
-          <li><span>Muebles <em class="soon">pronto</em></span></li>
-          <li><span>Starsea <em class="soon">pronto</em></span></li>
-          <li><span>Atuendos <em class="soon">pronto</em></span></li>
+          <li><a href="/">{{ t.nav_home }}</a></li>
+          <li><a href="/recipes" class="active">{{ t.nav_recipes }}</a></li>
+          <li><span>{{ t.nav_flowers }} <em class="soon">{{ t.soon }}</em></span></li>
+          <li><span>{{ t.nav_neighbors }} <em class="soon">{{ t.soon }}</em></span></li>
+          <li><span>{{ t.nav_furniture }} <em class="soon">{{ t.soon }}</em></span></li>
+          <li><span>{{ t.nav_starsea }} <em class="soon">{{ t.soon }}</em></span></li>
+          <li><span>{{ t.nav_outfits }} <em class="soon">{{ t.soon }}</em></span></li>
         </ul>
       </nav>
-      <label class="theme-toggle" for="theme-toggle">
-        <span id="theme-label">☀ Light</span>
-        <span class="switch">
-          <input type="checkbox" id="theme-toggle" aria-label="Cambiar entre modo claro y oscuro">
-          <span class="track"></span>
-        </span>
-      </label>
+      <div class="sidebar-foot">
+        <label class="lang-select" for="lang-select">{{ t.lang_label }}
+          <select id="lang-select">
+            <option value="es" {% if lang == "es" %}selected{% endif %}>Español</option>
+            <option value="en" {% if lang == "en" %}selected{% endif %}>English</option>
+          </select>
+        </label>
+        <label class="theme-toggle" for="theme-toggle">
+          <span id="theme-label">{{ t.theme_light }}</span>
+          <span class="switch">
+            <input type="checkbox" id="theme-toggle" aria-label="Cambiar entre modo claro y oscuro">
+            <span class="track"></span>
+          </span>
+        </label>
+      </div>
     </aside>
     <div class="content">
       <header>
-        <h1>Recetario</h1>
-        <p class="subtitle">Platos, ingredientes y desbloqueos de Petit Planet.</p>
+        <h1>{{ t.title }}</h1>
+        <p class="subtitle">{{ t.subtitle }}</p>
       </header>
       <form method="get" action="/recipes">
         <label class="search">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
-          <input type="search" name="q" value="{{ q }}" placeholder="Buscar platos o ingredientes" aria-label="Buscar platos o ingredientes">
+          <input type="search" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}" aria-label="{{ t.search_label }}">
         </label>
-        <div class="chips" role="group" aria-label="Efecto de cocina">
-          <button type="submit" name="effect" value="" class="chip {% if not effect %}active{% endif %}">Todos</button>
+        <div class="chips" role="group" aria-label="{{ t.effect_label }}">
+          <button type="submit" name="effect" value="" class="chip {% if not effect %}active{% endif %}">{{ t.all }}</button>
           {% for value, n in facets.effect_family.items() | sort %}
           <button type="submit" name="effect" value="{{ value }}" class="chip {% if effect == value %}active{% endif %}">{{ value }} ({{ n }})</button>
           {% endfor %}
         </div>
         <div class="filters-panel" id="filters-panel" hidden>
-          <select name="quality" aria-label="Calidad">
-            <option value="">Calidad (todas)</option>
+          <select name="quality" aria-label="{{ t.filter_quality }}">
+            <option value="">{{ t.filter_quality }}</option>
             {% for value, n in facets.quality.items() | sort %}
             <option value="{{ value }}" {% if quality == value %}selected{% endif %}>{{ value }} ({{ n }})</option>
             {% endfor %}
           </select>
-          <select name="category" aria-label="Categoría">
-            <option value="">Categoría (todas)</option>
+          <select name="category" aria-label="{{ t.filter_category }}">
+            <option value="">{{ t.filter_category }}</option>
             {% for value, n in facets.category.items() | sort %}
             <option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ value }} ({{ n }})</option>
             {% endfor %}
           </select>
-          <select name="method" aria-label="Método">
-            <option value="">Método (todos)</option>
+          <select name="method" aria-label="{{ t.filter_method }}">
+            <option value="">{{ t.filter_method }}</option>
             {% for value, n in facets.method.items() | sort %}
             <option value="{{ value }}" {% if method == value %}selected{% endif %}>{{ value }} ({{ n }})</option>
             {% endfor %}
           </select>
-          <button type="submit">Filtrar</button>
+          <button type="submit">{{ t.filter_submit }}</button>
         </div>
       </form>
       <div class="toolbar">
-        <div class="segments" role="group" aria-label="Estado de desbloqueo">
-          <button type="button" data-status="all" aria-pressed="true">Todos</button>
-          <button type="button" data-status="unlocked" aria-pressed="false">Desbloqueados</button>
-          <button type="button" data-status="locked" aria-pressed="false">Bloqueados</button>
+        <div class="segments" role="group" aria-label="{{ t.status_label }}">
+          <button type="button" data-status="all" aria-pressed="true">{{ t.all }}</button>
+          <button type="button" data-status="unlocked" aria-pressed="false">{{ t.seg_unlocked }}</button>
+          <button type="button" data-status="locked" aria-pressed="false">{{ t.seg_locked }}</button>
         </div>
-        <div class="view-toggle" role="group" aria-label="Vista">
-          <button type="button" data-view="grid" aria-label="Vista en cuadrícula" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></button>
-          <button type="button" data-view="list" aria-label="Vista en lista" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2"><path d="M8 5h13M8 12h13M8 19h13"></path><path d="M3 5h.1M3 12h.1M3 19h.1"></path></svg></button>
+        <div class="view-toggle" role="group" aria-label="{{ t.view_label }}">
+          <button type="button" data-view="grid" aria-label="{{ t.view_grid }}" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></button>
+          <button type="button" data-view="list" aria-label="{{ t.view_list }}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2"><path d="M8 5h13M8 12h13M8 19h13"></path><path d="M3 5h.1M3 12h.1M3 19h.1"></path></svg></button>
         </div>
-        <button type="button" class="text-btn" id="more-filters" aria-expanded="false" aria-controls="filters-panel">Más filtros</button>
-        <a class="text-btn" href="/recipes">Limpiar filtros</a>
+        <button type="button" class="text-btn" id="more-filters" aria-expanded="false" aria-controls="filters-panel">{{ t.more_filters }}</button>
+        <a class="text-btn" href="/recipes">{{ t.clear_filters }}</a>
       </div>
-      <p class="count" id="count" data-total="{{ total }}">{{ recipes | length }} de {{ total }} recetas</p>
+      <p class="count" id="count" data-total="{{ total }}" data-of="{{ t.count_of }}" data-word="{{ t.recipes_word }}">{{ recipes | length }} {{ t.count_of }} {{ total }} {{ t.recipes_word }}</p>
       {% if recipes %}
       <div class="grid" id="grid">
         {% for r in recipes %}
         <article class="card" data-recipe="{{ r.id }}">
           <span class="badge">{{ r.category }}</span>
           <a class="card-main" href="/recipes/{{ r.slug }}">
-            <span class="disc" aria-hidden="true">{{ r.name[0] }}</span>
+            <img class="dish" src="/static/img/method-{{ r.method_slug }}.webp" alt="" loading="lazy">
             <strong class="card-title">{{ r.name }}</strong>
-            <span class="card-meta">{% if r.level %}Nv. {{ r.level }} · {% endif %}{{ r.energy }} energía</span>
+            <span class="card-meta">{% if r.level %}{{ t.meta_level }} {{ r.level }} · {% endif %}{{ r.energy }} {{ t.meta_energy }}</span>
           </a>
-          <button type="button" class="toggle" data-toggle="{{ r.id }}" aria-label="Marcar desbloqueada: {{ r.name }}" aria-pressed="false">✓</button>
+          <button type="button" class="toggle" data-toggle="{{ r.id }}" aria-label="{{ t.toggle_label }} {{ r.name }}" aria-pressed="false">✓</button>
         </article>
         {% endfor %}
       </div>
       {% else %}
-      <p class="empty">Ninguna receta coincide con esos filtros.</p>
+      <p class="empty">{{ t.empty }}</p>
       {% endif %}
-      <footer>PetiteDex — datos del juego, diseño propio.</footer>
+      <footer>{{ t.footer }}</footer>
     </div>
   </div>
 
@@ -203,6 +214,16 @@
   <script src="{{ lib.cdn }}"></script>
   {% endfor %}
   <script>
+    // Idioma: se guarda en una cookie y la página recarga en ese idioma.
+    (function () {
+      var select = document.getElementById("lang-select");
+      if (select) {
+        select.addEventListener("change", function () {
+          document.cookie = "petitedex-lang=" + select.value + "; path=/; max-age=31536000";
+          location.reload();
+        });
+      }
+    })();
     // Tema: el interruptor refleja el modo activo y lo guarda.
     (function () {
       var toggle = document.getElementById("theme-toggle");
@@ -248,6 +269,8 @@
       var status = "all";
       var count = document.getElementById("count");
       var total = count ? parseInt(count.getAttribute("data-total") || "0", 10) : 0;
+      var ofWord = count ? count.getAttribute("data-of") || "de" : "de";
+      var recipesWord = count ? count.getAttribute("data-word") || "recetas" : "recetas";
       function applyStatus() {
         var visible = 0;
         cards.forEach(function (card) {
@@ -256,7 +279,7 @@
           card.style.display = show ? "" : "none";
           if (show) { visible += 1; }
         });
-        if (count) { count.textContent = visible + " de " + total + " recetas"; }
+        if (count) { count.textContent = visible + " " + ofWord + " " + total + " " + recipesWord; }
       }
       document.querySelectorAll(".segments button").forEach(function (btn) {
         btn.addEventListener("click", function () {

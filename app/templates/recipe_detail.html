@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="{{ lang }}" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -46,7 +46,10 @@
     .nav a.active { background: var(--primario); color: #fff; }
     .nav span { color: var(--suave); font-weight: 500; cursor: default; }
     .soon { font-size: 0.75rem; font-weight: 600; background: var(--fondo); color: var(--suave); border-radius: 999px; padding: 2px 8px; }
-    .sidebar .theme-toggle { margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 600; color: var(--texto); }
+    .sidebar-foot { margin-top: auto; display: grid; gap: 14px; }
+    .lang-select { display: grid; gap: 6px; font-size: 0.9rem; font-weight: 600; color: var(--texto); }
+    .lang-select select { font: inherit; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 8px 10px; width: 100%; }
+    .sidebar .theme-toggle { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 600; color: var(--texto); }
     .switch { position: relative; display: inline-block; width: 52px; height: 28px; }
     .switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
     .switch .track { position: absolute; inset: 0; background: var(--secundario); border-radius: 999px; transition: background 0.2s; }
@@ -55,7 +58,7 @@
     .switch input:focus-visible + .track { outline: 2px solid var(--primario); outline-offset: 2px; }
     .content { padding: 28px 28px 64px; min-width: 0; max-width: 780px; }
     header { text-align: center; padding: 8px 0 8px; }
-    .disc { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 16px; background: var(--tarjeta); border: 2px solid var(--primario); display: flex; align-items: center; justify-content: center; font-size: 2.4rem; font-weight: 700; color: var(--primario); }
+    .dish { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primario); display: block; margin: 0 auto 16px; background: #F7E9C8; }
     h1 { font-size: 2rem; margin: 0 0 8px; }
     .badge { display: inline-block; background: var(--primario); color: #fff; font-size: 0.85rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; margin: 0 4px 4px 0; }
     .badge-effect { background: var(--secundario); }
@@ -76,7 +79,7 @@
       .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; border-right: none; border-bottom: 1px solid var(--borde); padding: 12px 16px; gap: 12px; }
       .sidebar nav { flex: 1 1 100%; }
       .nav { display: flex; flex-wrap: wrap; }
-      .sidebar .theme-toggle { margin-top: 0; }
+      .sidebar-foot { margin-top: 0; }
       .content { padding: 20px 16px 48px; }
     }
   </style>
@@ -86,28 +89,36 @@
     <aside class="sidebar">
       <a class="brand" href="/"><span class="planet" aria-hidden="true"></span>PetiteDex</a>
       <nav>
-        <p class="nav-section">Guías</p>
+        <p class="nav-section">{{ t.nav_guides }}</p>
         <ul class="nav">
-          <li><a href="/">Inicio</a></li>
-          <li><a href="/recipes" class="active">Recetas</a></li>
-          <li><span>Flores <em class="soon">pronto</em></span></li>
-          <li><span>Vecinos <em class="soon">pronto</em></span></li>
-          <li><span>Muebles <em class="soon">pronto</em></span></li>
-          <li><span>Starsea <em class="soon">pronto</em></span></li>
-          <li><span>Atuendos <em class="soon">pronto</em></span></li>
+          <li><a href="/">{{ t.nav_home }}</a></li>
+          <li><a href="/recipes" class="active">{{ t.nav_recipes }}</a></li>
+          <li><span>{{ t.nav_flowers }} <em class="soon">{{ t.soon }}</em></span></li>
+          <li><span>{{ t.nav_neighbors }} <em class="soon">{{ t.soon }}</em></span></li>
+          <li><span>{{ t.nav_furniture }} <em class="soon">{{ t.soon }}</em></span></li>
+          <li><span>{{ t.nav_starsea }} <em class="soon">{{ t.soon }}</em></span></li>
+          <li><span>{{ t.nav_outfits }} <em class="soon">{{ t.soon }}</em></span></li>
         </ul>
       </nav>
-      <label class="theme-toggle" for="theme-toggle">
-        <span id="theme-label">☀ Light</span>
-        <span class="switch">
-          <input type="checkbox" id="theme-toggle" aria-label="Cambiar entre modo claro y oscuro">
-          <span class="track"></span>
-        </span>
-      </label>
+      <div class="sidebar-foot">
+        <label class="lang-select" for="lang-select">{{ t.lang_label }}
+          <select id="lang-select">
+            <option value="es" {% if lang == "es" %}selected{% endif %}>Español</option>
+            <option value="en" {% if lang == "en" %}selected{% endif %}>English</option>
+          </select>
+        </label>
+        <label class="theme-toggle" for="theme-toggle">
+          <span id="theme-label">{{ t.theme_light }}</span>
+          <span class="switch">
+            <input type="checkbox" id="theme-toggle" aria-label="Cambiar entre modo claro y oscuro">
+            <span class="track"></span>
+          </span>
+        </label>
+      </div>
     </aside>
     <div class="content">
       <header>
-        <span class="disc" aria-hidden="true">{{ recipe.name[0] }}</span>
+        <img class="dish" src="/static/img/method-{{ recipe.method_slug }}.webp" alt="">
         <h1>{{ recipe.name }}</h1>
         <span class="badge">{{ recipe.quality }}</span>
         <span class="badge">{{ recipe.category }}</span>
@@ -115,34 +126,34 @@
         {% if recipe.effect %}<span class="badge badge-effect">{{ recipe.effect }}</span>{% endif %}
         <p class="description">{{ recipe.description }}</p>
       </header>
-      <h2>Datos</h2>
+      <h2>{{ t.details }}</h2>
       <div class="stats">
-        <div class="stat"><p class="label">Nivel</p><p class="value">{{ recipe.level or "—" }}</p></div>
-        <div class="stat"><p class="label">Energía</p><p class="value">{{ recipe.energy }}</p></div>
-        <div class="stat"><p class="label">Precio</p><p class="value">{{ recipe.price }}</p></div>
-        <div class="stat"><p class="label">Maestría al aprender</p><p class="value">{{ recipe.learn_mastery }}</p></div>
-        <div class="stat"><p class="label">Maestría al cocinar</p><p class="value">{{ recipe.craft_mastery }}</p></div>
-        <div class="stat"><p class="label">Desbloqueo</p><p class="value">{{ recipe.unlock or "—" }}</p></div>
+        <div class="stat"><p class="label">{{ t.level }}</p><p class="value">{{ recipe.level or "—" }}</p></div>
+        <div class="stat"><p class="label">{{ t.energy }}</p><p class="value">{{ recipe.energy }}</p></div>
+        <div class="stat"><p class="label">{{ t.price }}</p><p class="value">{{ recipe.price }}</p></div>
+        <div class="stat"><p class="label">{{ t.learn_mastery }}</p><p class="value">{{ recipe.learn_mastery }}</p></div>
+        <div class="stat"><p class="label">{{ t.craft_mastery }}</p><p class="value">{{ recipe.craft_mastery }}</p></div>
+        <div class="stat"><p class="label">{{ t.unlock }}</p><p class="value">{{ recipe.unlock or "—" }}</p></div>
         {% if recipe.effect %}
-        <div class="stat"><p class="label">Efecto</p><p class="value">{{ recipe.effect }}{% if recipe.effect_uses %} · {{ recipe.effect_uses }} usos{% endif %}{% if recipe.effect_seconds %} · {{ recipe.effect_seconds }} s{% endif %}</p></div>
+        <div class="stat"><p class="label">{{ t.effect }}</p><p class="value">{{ recipe.effect }}{% if recipe.effect_uses %} · {{ recipe.effect_uses }} {{ t.uses }}{% endif %}{% if recipe.effect_seconds %} · {{ recipe.effect_seconds }} s{% endif %}</p></div>
         {% endif %}
         {% if recipe.gift_affinity %}
-        <div class="stat"><p class="label">Afinidad de regalo</p><p class="value">{{ recipe.gift_affinity }}</p></div>
+        <div class="stat"><p class="label">{{ t.gift_affinity }}</p><p class="value">{{ recipe.gift_affinity }}</p></div>
         {% endif %}
         {% if recipe.tags %}
-        <div class="stat"><p class="label">Etiquetas</p><p class="value">{{ recipe.tags | join(", ") }}</p></div>
+        <div class="stat"><p class="label">{{ t.tags }}</p><p class="value">{{ recipe.tags | join(", ") }}</p></div>
         {% endif %}
       </div>
 
-      <h2>Ingredientes</h2>
+      <h2>{{ t.ingredients }}</h2>
       <ul class="list">
         {% for slot in recipe.slots %}
-        <li>{{ slot.name }} <span class="muted">· grupo {{ slot.pool }} · {{ slot.pool_size }} opciones</span></li>
+        <li>{{ slot.name }} <span class="muted">· {{ t.pool }} {{ slot.pool }} · {{ slot.pool_size }} {{ t.options }}</span></li>
         {% endfor %}
       </ul>
 
       {% if recipe.neighbors %}
-      <h2>Vecinos</h2>
+      <h2>{{ t.neighbors }}</h2>
       <ul class="list">
         {% for n in recipe.neighbors %}
         <li>{{ n.name }} — <strong>{{ n.reaction }}</strong>{% if n.reason %} <span class="muted">· {{ n.reason }}</span>{% endif %}</li>
@@ -150,8 +161,8 @@
       </ul>
       {% endif %}
 
-      <a class="back" href="/recipes">← Volver a recetas</a>
-      <footer>PetiteDex — datos del juego, diseño propio.</footer>
+      <a class="back" href="/recipes">{{ t.back }}</a>
+      <footer>{{ t.footer }}</footer>
     </div>
   </div>
 
@@ -159,6 +170,15 @@
   <script src="{{ lib.cdn }}"></script>
   {% endfor %}
   <script>
+    (function () {
+      var select = document.getElementById("lang-select");
+      if (select) {
+        select.addEventListener("change", function () {
+          document.cookie = "petitedex-lang=" + select.value + "; path=/; max-age=31536000";
+          location.reload();
+        });
+      }
+    })();
     (function () {
       var toggle = document.getElementById("theme-toggle");
       var label = document.getElementById("theme-label");

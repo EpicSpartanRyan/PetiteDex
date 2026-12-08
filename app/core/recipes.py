@@ -177,6 +177,7 @@ class RecipeView(BaseModel):
     quality: str
     category: str
     method: str
+    method_slug: str
     level: str | None = None
     energy: int
     price: int
