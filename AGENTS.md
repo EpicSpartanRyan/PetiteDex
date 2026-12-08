@@ -91,7 +91,11 @@ database file, and nothing the user did not ask for.
   on the active item turns white via a CSS filter. Nav row styles are
   scoped to `.nav > li > span`, never a bare `.nav span`, so the nested
   `.nav-label` / `.nav-icon` spans keep their own sizing (a bare rule
-  once squeezed the 24px icon to a 0px content box and hid it). The pages are bilingual (es/en) via
+  once squeezed the 24px icon to a 0px content box and hid it). The
+  filter rows are collapsible: collapsed, the effect chips and the
+  unlock segments show only the active control, and the selects show
+  only the ones with a non-default value (`is-default` marks the
+  rest); hovering —or focusing a control in— the row expands it. The pages are bilingual (es/en) via
   `app/core/i18n.py`; the sidebar language select stores the choice in
   the `petitedex-lang` cookie.
 

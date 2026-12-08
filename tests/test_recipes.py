@@ -185,6 +185,25 @@ def test_nav_icon_css_not_squeezed(client):
         assert ".nav-icon { width: 24px; height: 24px; flex: none; padding: 0; }" in response.text
 
 
+def test_filter_rows_collapse(client):
+    """Filter rows collapse to the active / non-default control only."""
+    response = client.get("/recipes")
+    assert response.status_code == 200
+    assert ".chips:not(:hover):not(:focus-within) .chip:not(.active)" in response.text
+    assert ".segments:not(:hover):not(:focus-within)" in response.text
+    assert ".filters-panel:not(:hover):not(:focus-within) select.is-default" in response.text
+    # All three selects are at their default value: all carry is-default.
+    assert response.text.count('class="is-default"') == 3
+    # The Filtrar submit button stays visible as the hover target.
+    assert 'type="submit"' in response.text
+
+    response = client.get("/recipes?quality=Rare")
+    assert response.status_code == 200
+    # Only the two selects still at default carry is-default.
+    assert response.text.count('class="is-default"') == 2
+    assert '<select name="quality"' in response.text
+
+
 def test_list_shows_dish_images(client):
     response = client.get("/recipes")
     assert "/static/img/method-cooking-pot.webp" in response.text
