@@ -97,7 +97,7 @@ database file, and nothing the user did not ask for.
   only the ones with a non-default value (`is-default` marks the
   rest); hovering —or focusing a control in— the row expands it with
   a 200ms transition (max-width, opacity, padding, gap), like the
-  member list in the Discord theme. The pages are bilingual (es/en) via
+  member list in the Discord theme. The 'Más filtros' button hides or shows the whole filters panel (it starts hidden) and swaps its label between 'Más filtros' and 'Menos filtros'; `.filters-panel[hidden] { display: none; }` is what lets the `hidden` attribute win over the panel's `display: flex`. The pages are bilingual (es/en) via
   `app/core/i18n.py`; the sidebar language select stores the choice in
   the `petitedex-lang` cookie.
 

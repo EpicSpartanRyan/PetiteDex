@@ -208,6 +208,25 @@ def test_filter_rows_collapse(client):
     assert '<select name="quality"' in response.text
 
 
+def test_more_filters_button_toggles_panel(client):
+    """'Más filtros' hides/shows the filters panel, swapping its label.
+
+    The panel starts hidden, and `.filters-panel[hidden]` must beat the
+    panel's own `display: flex`, which used to keep it visible always.
+    """
+    response = client.get("/recipes")
+    assert response.status_code == 200
+    assert ".filters-panel[hidden] { display: none; }" in response.text
+    assert 'id="filters-panel" hidden' in response.text
+    assert 'id="more-filters" aria-expanded="false"' in response.text
+    assert 'data-more="Más filtros" data-less="Menos filtros"' in response.text
+    assert 'more.textContent = hidden ? more.getAttribute("data-less") : more.getAttribute("data-more");' in response.text
+
+    response = client.get("/recipes", cookies={"petitedex-lang": "en"})
+    assert response.status_code == 200
+    assert 'data-more="More filters" data-less="Fewer filters"' in response.text
+
+
 def test_list_shows_dish_images(client):
     response = client.get("/recipes")
     assert "/static/img/method-cooking-pot.webp" in response.text
