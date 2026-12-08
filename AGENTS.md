@@ -82,7 +82,7 @@ database file, and nothing the user did not ask for.
   slug is unknown). Test at the public endpoint, never at internals.
 - Dish art is original illustration, one per cooking method, in
   `app/static/img/method-<slug>.webp`, served at `/static`; each card
-  shows it in a circular frame. Per-dish art lives in
+  shows the whole illustration in a rectangular frame. Per-dish art lives in
   `app/static/img/dish-<recipe-slug>.webp` and the card/detail `<img>`
   tries it first, falling back to the method image with `onerror` when
   the file does not exist yet. The sidebar nav items each carry a

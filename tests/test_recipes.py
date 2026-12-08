@@ -216,6 +216,27 @@ def test_list_shows_dish_images(client):
     assert "onerror" in response.text
 
 
+def test_dish_images_not_circularly_cropped(client):
+    """Dish images show the whole illustration, not a circular crop.
+
+    The `.dish` frame was a square with a 50% radius and object-fit
+    cover, which cut the corners and sides of the artwork. The 56px
+    list-view thumb stays a circular cover thumbnail on purpose.
+    """
+    import re
+
+    for path in ("/recipes", "/recipes/dreamy-fish-trio"):
+        response = client.get(path)
+        assert response.status_code == 200
+        rule = re.search(r"\.dish \{[^}]*\}", response.text)
+        assert rule is not None
+        assert "50%" not in rule.group(0)
+        assert "object-fit: cover" not in rule.group(0)
+        assert "height: auto" in rule.group(0)
+    response = client.get("/recipes")
+    assert ".grid.list .dish { width: 56px; height: 56px; margin: 0; flex: none; object-fit: cover; border-radius: 50%; }" in response.text
+
+
 def test_language_english(client):
     response = client.get("/recipes", cookies={"petitedex-lang": "en"})
     assert response.status_code == 200
