@@ -88,7 +88,10 @@ database file, and nothing the user did not ask for.
   the file does not exist yet. The sidebar nav items each carry a
   small original Lottie icon (`app/static/lottie/<name>.json`, local
   files, loaded with the lottie-web already in `FRONTEND`); the icon
-  on the active item turns white via a CSS filter. The pages are bilingual (es/en) via
+  on the active item turns white via a CSS filter. Nav row styles are
+  scoped to `.nav > li > span`, never a bare `.nav span`, so the nested
+  `.nav-label` / `.nav-icon` spans keep their own sizing (a bare rule
+  once squeezed the 24px icon to a 0px content box and hid it). The pages are bilingual (es/en) via
   `app/core/i18n.py`; the sidebar language select stores the choice in
   the `petitedex-lang` cookie.
 

@@ -44,6 +44,7 @@ def test_filter_by_quality(client):
     response = client.get("/recipes?quality=Rare")
     assert response.status_code == 200
     assert "30 de 153 recetas" in response.text
+    assert rare is not None
     assert rare.name in response.text
 
 
@@ -142,6 +143,10 @@ def test_dish_images_served(client):
         "bbq-meatshrooms",
         "berry-bloom-milk",
         "blissful-floral-fruit-tea",
+        "blueberry-peach-bun",
+        "blueberry-souffle",
+        "campfire-grilled-fish",
+        "catch-of-the-day-soup",
         "mushroom-soup",
     ):
         response = client.get(f"/static/img/dish-{slug}.webp")
@@ -162,6 +167,22 @@ def test_list_has_nav_lottie_icons(client):
     for name in ("home", "recipes", "flowers", "neighbors", "furniture", "starsea", "outfits"):
         assert f'data-lottie="{name}"' in response.text
     assert "lottie.loadAnimation" in response.text
+
+
+def test_nav_icon_css_not_squeezed(client):
+    """The nav row rule must not match the nested icon spans.
+
+    `.nav span` gave `.nav-icon` 12px of side padding, which under
+    border-box squeezed its 24px content box to 0px wide, so the
+    lottie SVG rendered at 0x6px and was invisible.
+    """
+    for path in ("/recipes", "/recipes/aromatic-fruit-tea"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert ".nav a, .nav > li > span" in response.text
+        assert ".nav a, .nav span {" not in response.text
+        assert ".nav > li > span { color:" in response.text
+        assert ".nav-icon { width: 24px; height: 24px; flex: none; padding: 0; }" in response.text
 
 
 def test_list_shows_dish_images(client):
