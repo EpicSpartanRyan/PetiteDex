@@ -92,6 +92,19 @@
       },
       "problemMatcher": [],
       "type": "shell"
+    },
+    {
+      "command": "uv sync --project app --extra dev --no-install-project",
+      "label": "PetiteDex: Sync uv dependencies",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
     }
   ],
   "version": "2.0.0"
