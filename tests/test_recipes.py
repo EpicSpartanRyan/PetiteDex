@@ -298,6 +298,14 @@ def test_reset_target_keeps_other_filters(client):
     assert 'id="more-filters-panel" hidden' in after.text
 
 
+def test_filter_selects_apply_on_change(client):
+    """Choosing a filter applies it at once, no Filtrar click needed."""
+    response = client.get("/recipes")
+    assert response.status_code == 200
+    assert 'document.addEventListener("change", function (event) {' in response.text
+    assert 'if (target && target.tagName === "SELECT" && target.form === recipesForm) { recipesForm.submit(); }' in response.text
+
+
 def test_list_shows_dish_images(client):
     response = client.get("/recipes")
     assert "/static/img/method-cooking-pot.webp" in response.text

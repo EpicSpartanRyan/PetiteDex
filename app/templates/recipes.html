@@ -373,11 +373,21 @@
         // Tras un Reset la página recarga con #more-filters y el panel sigue abierto.
         if (window.location.hash === "#more-filters" && panel.hasAttribute("hidden")) { openMore(); }
       }
+      // Los selects aplican el filtro al elegir, sin pulsar Filtrar.
+      // El listener va en document: los selects del panel extra están
+      // fuera del <form> (asociados con form="recipes-form") y su evento
+      // change no burbujea hasta el form.
+      var recipesForm = document.getElementById("recipes-form");
+      if (recipesForm) {
+        document.addEventListener("change", function (event) {
+          var target = event.target;
+          if (target && target.tagName === "SELECT" && target.form === recipesForm) { recipesForm.submit(); }
+        });
+      }
       // Reset: solo limpia el nivel y el orden, el resto de filtros se mantiene.
       var resetMore = document.getElementById("reset-more-filters");
       var levelSelect = document.getElementById("level-select");
       var sortSelect = document.getElementById("sort-select");
-      var recipesForm = document.getElementById("recipes-form");
       if (resetMore && levelSelect && sortSelect && recipesForm) {
         resetMore.addEventListener("click", function () {
           levelSelect.value = "";
