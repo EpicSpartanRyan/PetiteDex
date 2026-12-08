@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Usuarios — FastVercel + htmx</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f8fafc; color: #0f172a; }
+    main { max-width: 960px; margin: 0 auto; padding: 48px 20px 64px; }
+    h1 { font-size: 2rem; margin: 0 0 4px; }
+    .subtitle { color: #475569; font-size: 1.05rem; margin: 0 0 24px; line-height: 1.5; }
+    form.create { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    form.create input { flex: 1; min-width: 160px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    button { padding: 10px 16px; border: 0; border-radius: 8px; background: #009688; color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #e2e8f0; color: #0f172a; }
+    button.danger { background: #dc2626; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f1f5f9; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; }
+    tr:last-child td { border-bottom: 0; }
+    td input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; }
+    td.actions { white-space: nowrap; }
+    td.actions button { padding: 8px 12px; font-size: 0.88rem; margin-right: 6px; }
+    .back { margin-top: 24px; }
+    .back a { color: #009688; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Usuarios</h1>
+    <p class="subtitle">La misma lista de la API, pero interactiva con htmx {{ htmx.version }}: crear, editar y borrar sin recargar la página.</p>
+    <form class="create" hx-post="/usuarios" hx-target="#users-body" hx-swap="beforeend" hx-on::after-request="if (event.detail.successful) this.reset()">
+      <input name="username" placeholder="Usuario" required>
+      <input name="email" type="email" placeholder="correo@ejemplo.com" required>
+      <input name="password" type="password" placeholder="Contraseña" required>
+      <button type="submit">Crear usuario</button>
+    </form>
+    <table>
+      <thead>
+        <tr><th>ID</th><th>Usuario</th><th>Correo</th><th></th></tr>
+      </thead>
+      <tbody id="users-body">
+        {% for user in users %}
+        {% include "_user_row.html" %}
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="back"><a href="/">← Volver a la página principal</a></p>
+  </main>
+  <script src="{{ htmx.cdn }}"></script>
+</body>
+</html>

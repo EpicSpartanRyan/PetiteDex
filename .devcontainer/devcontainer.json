@@ -1,0 +1,78 @@
+// For format details, see https://aka.ms/devcontainer.json. For config options, see the
+// README at: https://github.com/devcontainers/templates/tree/main/src/python
+{
+	"name": "FastVercel",
+	// Python 3.12, la versión recomendada para FastAPI y el default de Vercel.
+	"image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+
+	// Features to add to the dev container. More info: https://containers.dev/features.
+	"features": {
+		"ghcr.io/devcontainers-extra/features/starship:1": {},
+		"ghcr.io/jsburckhardt/devcontainer-features/uv:1": {},
+		// Node 22: lo necesitan `npx skills install` y el servidor MCP de Blackbox.
+		"ghcr.io/devcontainers/features/node:1": {
+			"version": "22"
+		}
+	},
+
+	// Configure tool-specific properties.
+	"customizations": {
+		// Configure properties specific to VS Code.
+		"vscode": {
+			"settings": {
+				"python.defaultInterpreterPath": "${workspaceFolder}/app/.venv/bin/python",
+				// Pylance se quitó de las extensiones porque choca con ty, pero vuelve
+				// como dependencia de ms-python.python. Sin servidor de lenguaje, ty
+				// queda como único language server y no hay diagnósticos duplicados.
+				"python.languageServer": "None",
+				// Para que Pylance (si está presente) resuelva `main` y `dependencies.*` desde app/.
+				"python.analysis.extraPaths": [
+					"${workspaceFolder}/app"
+				],
+				"python.testing.pytestEnabled": true,
+				"python.testing.pytestArgs": [
+					"tests"
+				]
+			},
+			// Del silver pack solo las útiles: sin Pylance (ty es el language server),
+			// sin black (ruff ya formatea), sin Jupyter/Django/Dash/AREPL/Mintlify/spell checker,
+			// sin las de IA que duplican a Cline, sin las inútiles dentro de un contenedor.
+			"extensions": [
+				"ms-python.python",
+				"ms-python.debugpy",
+				"charliermarsh.ruff",
+				"aaron-bond.better-comments",
+				"qwtel.sqlite-viewer",
+				"ms-ossdata.vscode-pgsql",
+				"astral-sh.ty",
+				"saoudrizwan.claude-dev",
+				"akash-cx.blackbox-debug",
+				"ms-azuretools.vscode-containers",
+				"ms-azuretools.vscode-docker",
+				"docker.docker",
+				"GitHub.vscode-pull-request-github",
+        		"github.vscode-github-actions"
+			]
+		}
+	},
+
+	// Use 'forwardPorts' to make a list of ports inside the container available locally.
+	"forwardPorts": [8000],
+
+	// Use 'portsAttributes' to set default properties for specific forwarded ports.
+	// More info: https://containers.dev/implementors/json_reference/#port-attributes
+	"portsAttributes": {
+		"8000": {
+			"label": "FastVercel",
+			"onAutoForward": "notify"
+		}
+	},
+
+	// Use 'postCreateCommand' to run commands after the container is created.
+	// --no-install-project porque el proyecto es una app (layout plano, sin paquete
+	// fastvercel), no una librería: flit no puede empaquetarlo, solo se instalan las deps.
+	"postCreateCommand": "uv sync --project app --extra dev --no-install-project"
+
+	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
+	// "remoteUser": "root"
+}

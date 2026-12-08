@@ -1,0 +1,4 @@
+# Normaliza los finales de línea a LF dentro del repo. El checkout usa el
+# formato nativo de cada plataforma, así un checkout de Windows (CRLF)
+# no aparece como modificado en el git de Linux del contenedor.
+* text=auto

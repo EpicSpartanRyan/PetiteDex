@@ -1,0 +1,16 @@
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.db
+.venv/
+# Agent skills instaladas (se restauran con `npx skills install`).
+.agents/
+# El CLI de skills crea este directorio (vacío) al instalar; es local.
+.claude/
+# VS Code genera este lock al construir el contenedor; es local a cada máquina.
+.devcontainer/devcontainer-lock.json
+# Caché de pytest.
+.pytest_cache/
+

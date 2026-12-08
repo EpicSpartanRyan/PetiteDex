@@ -1,0 +1,9 @@
+<tr id="user-{{ user.id }}">
+  <td>{{ user.id }}</td>
+  <td><input name="username" value="{{ user.username }}" required></td>
+  <td><input name="email" type="email" value="{{ user.email }}" required></td>
+  <td class="actions">
+    <button type="button" hx-patch="/usuarios/{{ user.id }}" hx-include="closest tr" hx-target="#user-{{ user.id }}" hx-swap="outerHTML">Guardar</button>
+    <button type="button" class="secondary" hx-get="/usuarios/{{ user.id }}/fila" hx-target="#user-{{ user.id }}" hx-swap="outerHTML">Cancelar</button>
+  </td>
+</tr>

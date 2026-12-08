@@ -1,0 +1,98 @@
+{
+  "tasks": [
+    {
+      "command": "app/.venv/bin/python -m pytest tests/ -v",
+      "group": "test",
+      "label": "FastVercel: Test",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "command": ".venv/bin/python -m uvicorn main:app --reload --port 8000",
+      "isBackground": true,
+      "label": "FastVercel: Start Server",
+      "options": {
+        "cwd": "${workspaceFolder}/app"
+      },
+      "presentation": {
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": {
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^.*$",
+          "endsPattern": "Application startup complete"
+        },
+        "owner": "uvicorn",
+        "pattern": {
+          "message": 0,
+          "regexp": "^.*$"
+        }
+      },
+      "type": "shell"
+    },
+    {
+      "command": "set -Eeuo pipefail; npx skills install; uvx code-review-graph build; uvx --from \"semble[mcp]\" semble search \"users\" .",
+      "dependsOn": [
+        "MCP: Install Servers"
+      ],
+      "label": "Skills and MCP Servers: Install",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "args": [
+        "-c",
+        "set -Eeuo pipefail; DEST=\"$HOME/.cline/data/settings/cline_mcp_settings.json\"; if [ ! -f \"$DEST\" ]; then mkdir -p \"$(dirname \"$DEST\")\"; cp \"${workspaceFolder}/.vscode/cline_mcp_settings.json\" \"$DEST\"; echo \"Installed cline_mcp_settings.json to $DEST\"; else echo \"cline_mcp_settings.json already exists at $DEST - merge manually if needed\"; fi"
+      ],
+      "command": "bash",
+      "label": "MCP: Install Servers",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "command": "grep -qxF 'eval \"$(starship init bash)\"' ~/.bashrc || echo 'eval \"$(starship init bash)\"' >> ~/.bashrc",
+      "label": "Instalar Starship en Bashrc",
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "command": "echo 'FastVercel environment ready.'",
+      "dependsOn": [
+        "Skills and MCP Servers: Install",
+        "FastVercel: Test"
+      ],
+      "dependsOrder": "sequence",
+      "label": "Environment: Run all first time recommended tasks",
+      "presentation": {
+        "panel": "shared",
+        "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    }
+  ],
+  "version": "2.0.0"
+}

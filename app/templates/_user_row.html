@@ -1,0 +1,9 @@
+<tr id="user-{{ user.id }}">
+  <td>{{ user.id }}</td>
+  <td>{{ user.username }}</td>
+  <td>{{ user.email }}</td>
+  <td class="actions">
+    <button type="button" hx-get="/usuarios/{{ user.id }}/editar" hx-target="#user-{{ user.id }}" hx-swap="outerHTML">Editar</button>
+    <button type="button" class="danger" hx-delete="/usuarios/{{ user.id }}" hx-target="#user-{{ user.id }}" hx-swap="outerHTML" hx-confirm="¿Borrar a {{ user.username }}?">Borrar</button>
+  </td>
+</tr>

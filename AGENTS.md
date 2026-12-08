@@ -1,0 +1,128 @@
+# AGENTS.md — FastVercel
+
+FastAPI + SQLite, listo para Vercel. Minimal: the app is one service, one
+database file, and nothing the user did not ask for.
+
+## Environment
+
+- VS Code in the devcontainer (Python 3.12, uv, Node 22, Starship).
+- Cline (`saoudrizwan.claude-dev`) is the coding agent.
+- Cline talks to local Ollama at `http://host.docker.internal:11434` inside
+  the container, not `localhost`.
+- Plan model: `qwen4` (Qwen4-35B-A3B), chosen by the user; whether it works
+  as an interactive Plan model is still the user's open decision. Act model:
+  `mellum-cline`.
+- Node 22 is installed as a devcontainer feature: `npx skills install` and
+  the Blackbox MCP server need it.
+
+## Agent skills
+
+- Skills live in `./.agents/skills/`, installed from the committed
+  `skills-lock.json` (12 skills). `.agents/` is gitignored. Restore with
+  `npx skills install`, or the "Skills and MCP Servers: Install" task.
+- The 12 skills: `functional-core-imperative-shell` (the architecture skill,
+  see below); `tdd`, `diagnosing-bugs`, `code-review`, `implement`;
+  `verification-before-completion`, `writing-plans`; `investigate-first`,
+  `safe-refactor`, `surgical-patch`, `caveman-commit`, `caveman-review`.
+- Read a skill's `SKILL.md` before using it. The skill file is the
+  instruction.
+
+## Architecture: functional core, imperative shell
+
+- The pure core computes the next state as a pure value; the shell performs
+  effects and commits atomically.
+- Parse at the boundary: Pydantic models validate every input; the core
+  never sees raw dicts.
+- SQLite access, HTTP, and the filesystem live in the shell, never in the
+  core.
+- Atomicity lives in the shell: one atomic step covers one value;
+  multi-value changes need a transaction.
+- See the skill: `skills/functional-core-imperative-shell/SKILL.md`
+  (58 concepts).
+
+## Templates
+
+- Jinja2 renders the pages, from `app/templates/`; the routes live in
+  `app/routes/pages.py`.
+- `GET /` is the welcome page: it shows the stack (backend and frontend
+  libraries) Django-style, with the frontend libraries loaded from
+  their CDNs and each driving one visible effect.
+- The welcome page has light and dark palettes as CSS variables in
+  `app/templates/index.html` (light: rose `#FAF6F6` / `#EFE0E3` /
+  `#9D4E5E` / `#C98A96` / `#332326`; dark: violet `#0B0A14` / `#1C1A2E` /
+  `#8B7CF6` / `#5B5BD6` / `#EDEDF7`), a toggle in the top bar that shows
+  the active mode and persists it in `localStorage`, and FastAPI Cloud /
+  Vercel deploy buttons below the stack. Backend and Frontend sit side
+  by side in two columns (one column on narrow screens); every stack
+  card links to its library's GitHub repo (the `repo` field in
+  `app/routes/pages.py`); the Lottie check is recolored to the active
+  theme (greens to primary, orange stars to secondary) and plays once,
+  replaying on theme change.
+- The frontend versions are pinned in `app/routes/pages.py`; the backend
+  versions are read from the installed packages at runtime.
+- htmx (2.0.11, CDN) drives the interactive users demo at `GET /usuarios`:
+  the page and its row fragments live in `app/routes/users_pages.py` and
+  `app/templates/usuarios.html` plus the `_user_row*.html` partials. The
+  JSON API at `/users` is a separate presentation over the same store.
+
+## MCP servers
+
+- Four servers, in the versioned `.vscode/cline_mcp_settings.json`,
+  installed by the "MCP: Install Servers" task (it copies the file to
+  `~/.cline/data/settings/` only when the destination does not exist).
+- `blackbox`: diagnostics and debugging. The extension
+  (`akash-cx.blackbox-debug`) keeps a launcher at
+  `~/.blackbox/blackbox-mcp.js` once it has run in a window — the MCP
+  server needs that file, so open the workspace in VS Code first.
+- `semgrep`: static analysis and security scanning.
+- `code-review-graph`: the code graph — minimal context, callers, impact
+  radius, change detection.
+- `semble`: semantic code search.
+- DebugMCP is deliberately absent: the user dropped it (it always reported
+  errors). Blackbox covers diagnostics and debugging.
+
+## Diagnostics and debugging
+
+- `workspace_get_diagnostics` (blackbox) is the source for errors in the
+  code. Call it before running code, running tests, or starting the server,
+  and again after editing. See `.clinerules/diagnostics.md`.
+- Debug logic errors under the debugger with Blackbox (`debug_start`,
+  breakpoints, variables, expressions). See `.clinerules/debugging.md`.
+
+## Testing
+
+- Tests run with pytest: the "FastVercel: Test" task (`pytest tests/ -v`).
+- Seams (public interfaces where tests observe behavior): `GET /` and the
+  users CRUD endpoints (`POST /users`, `GET /users`, `GET /users/{id}`,
+  `PATCH /users/{id}`, `DELETE /users/{id}`). Test at the public endpoint,
+  never at internals. New public entry points become seams automatically.
+- Before a build, test, or run task, call `workspace_get_diagnostics`
+  first and fix what it reports.
+- Verify a change against the live server: start it with the
+  "FastVercel: Start Server" task (uvicorn on port 8000) and curl the
+  endpoint — show the response. A passing test suite alone is not the
+  verification; the running server is.
+
+## Verification
+
+- Before finishing work: `ty check` in `app/`, the test task, and a
+  `semgrep_scan` of the changed files. Fix what they report; hand over
+  work with no known errors.
+- Measure before claiming: run the command and quote its output; label
+  unmeasured numbers as estimates and say how to measure them.
+
+## Tasks
+
+- Work matching a VS Code task goes through the task (Terminal → Run
+  Task), not by retyping the command. See `.clinerules/tasks.md`.
+- Find code with the code graph (`get_minimal_context_tool`,
+  `query_graph_tool`) and Semble (`search`) instead of grepping the tree
+  by hand.
+
+## Rules for rules
+
+- Keep rules general; do not hardcode over-specific cases. When a rule
+  fails, fix the rule; do not add a case-level patch.
+- Use aggressive, positive wording; avoid "no" and negatives where
+  possible.
+- Write "the user", never a name.

@@ -1,0 +1,24 @@
+[project]
+name = "fastvercel"
+version = "0.1.0"
+description = "Un FastAPI mínimo con SQLite, listo para Vercel."
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "fastapi",
+    "sqlmodel",
+    "mangum",
+    "uvicorn",
+    "jinja2",
+    "python-multipart",
+]
+
+[project.optional-dependencies]
+dev = [
+    "httpx",
+    "pytest",
+    "ty",
+]
+
+[build-system]
+requires = ["flit_core >=3.8, <4"]
+build-backend = "flit_core.buildapi"

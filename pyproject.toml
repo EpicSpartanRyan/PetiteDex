@@ -1,0 +1,19 @@
+# Tooling config for the repo root. The Python project itself lives in
+# app/pyproject.toml; this file only configures the editor tools (ty, ruff)
+# so they resolve the flat app/ layout, where `main` and `dependencies`
+# live under app/ instead of the repo root.
+[tool.ty.environment]
+# First-party search path: lets ty resolve `main` and `dependencies.*`
+# from app/ in tests/, api/ and app/ itself.
+extra-paths = ["app"]
+
+[tool.ruff]
+# First-party root: `main` and `dependencies` sort as first-party imports,
+# not mixed in with third-party ones.
+src = ["app"]
+
+[tool.ruff.lint]
+# Los .py son módulos importados, no ejecutables. El bit de ejecutable no
+# significa nada aquí: el montaje de Windows marca todo como +x dentro del
+# contenedor, así que todas las reglas de shebang/ejecutable (EXE) son ruido.
+ignore = ["EXE"]
