@@ -118,7 +118,7 @@
     </aside>
     <div class="content">
       <header>
-        <img class="dish" src="/static/img/method-{{ recipe.method_slug }}.webp" alt="">
+        <img class="dish" src="/static/img/dish-{{ recipe.slug }}.webp" onerror="this.onerror=null;this.src='/static/img/method-{{ recipe.method_slug }}.webp'" alt="">
         <h1>{{ recipe.name }}</h1>
         <span class="badge">{{ recipe.quality }}</span>
         <span class="badge">{{ recipe.category }}</span>

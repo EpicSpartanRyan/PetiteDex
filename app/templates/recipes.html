@@ -195,7 +195,7 @@
         <article class="card" data-recipe="{{ r.id }}">
           <span class="badge">{{ r.category }}</span>
           <a class="card-main" href="/recipes/{{ r.slug }}">
-            <img class="dish" src="/static/img/method-{{ r.method_slug }}.webp" alt="" loading="lazy">
+            <img class="dish" src="/static/img/dish-{{ r.slug }}.webp" onerror="this.onerror=null;this.src='/static/img/method-{{ r.method_slug }}.webp'" alt="" loading="lazy">
             <strong class="card-title">{{ r.name }}</strong>
             <span class="card-meta">{% if r.level %}{{ t.meta_level }} {{ r.level }} · {% endif %}{{ r.energy }} {{ t.meta_energy }}</span>
           </a>

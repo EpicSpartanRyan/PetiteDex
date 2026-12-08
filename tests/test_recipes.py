@@ -133,10 +133,28 @@ def test_method_images_served(client):
         assert "image/webp" in response.headers["content-type"]
 
 
+def test_dish_images_served(client):
+    for slug in (
+        "aromatic-fruit-tea",
+        "baa-rilliant-cake",
+        "baked-rice-pudding",
+        "bamboo-apple-slushie",
+        "bbq-meatshrooms",
+        "berry-bloom-milk",
+        "blissful-floral-fruit-tea",
+        "mushroom-soup",
+    ):
+        response = client.get(f"/static/img/dish-{slug}.webp")
+        assert response.status_code == 200
+        assert "image/webp" in response.headers["content-type"]
+
+
 def test_list_shows_dish_images(client):
     response = client.get("/recipes")
     assert "/static/img/method-cooking-pot.webp" in response.text
+    assert "/static/img/dish-blissful-floral-fruit-tea.webp" in response.text
     assert 'class="dish"' in response.text
+    assert "onerror" in response.text
 
 
 def test_language_english(client):
