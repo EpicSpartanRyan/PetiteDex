@@ -204,8 +204,12 @@ def filter_recipes(
     method: str | None = None,
     query: str | None = None,
     effect_family: str | None = None,
+    level: str | None = None,
 ) -> list[RecipeView]:
-    """Pure list filter. Empty filters match everything."""
+    """Pure list filter. Empty filters match everything.
+
+    `level` is "1"-"9" or "free" (the "Free cooking" recipes).
+    """
     q = (query or "").strip().lower()
     out = []
     for r in recipes:
@@ -217,10 +221,37 @@ def filter_recipes(
             continue
         if effect_family and r.effect_family != effect_family:
             continue
+        if level:
+            want = "Free cooking" if level == "free" else level
+            if r.level != want:
+                continue
         if q and q not in r.name.lower() and q not in r.description.lower():
             continue
         out.append(r)
     return out
+
+
+def _level_rank(level: str | None) -> tuple[int, int]:
+    """Sort rank for "Lowest level": 1-9 first, then Free cooking, then missing."""
+    if level is None:
+        return (2, 0)
+    if level == "Free cooking":
+        return (1, 0)
+    try:
+        return (0, int(level))
+    except ValueError:
+        return (2, 0)
+
+
+def sort_recipes(recipes: list[RecipeView], sort: str = "catalog") -> list[RecipeView]:
+    """Pure list sort. `catalog` is the seed order (recipe id)."""
+    if sort == "name":
+        return sorted(recipes, key=lambda r: (r.name.lower(), r.id))
+    if sort == "energy":
+        return sorted(recipes, key=lambda r: (-r.energy, r.id))
+    if sort == "level":
+        return sorted(recipes, key=lambda r: (*_level_rank(r.level), r.id))
+    return sorted(recipes, key=lambda r: r.id)
 
 
 def facet_counts(recipes: list[RecipeView]) -> dict[str, dict[str, int]]:
@@ -230,6 +261,7 @@ def facet_counts(recipes: list[RecipeView]) -> dict[str, dict[str, int]]:
         "category": {},
         "method": {},
         "effect_family": {},
+        "level": {},
     }
     for r in recipes:
         for key, val in (
@@ -237,6 +269,7 @@ def facet_counts(recipes: list[RecipeView]) -> dict[str, dict[str, int]]:
             ("category", r.category),
             ("method", r.method),
             ("effect_family", r.effect_family),
+            ("level", "free" if r.level == "Free cooking" else r.level),
         ):
             if val is None:
                 continue

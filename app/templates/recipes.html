@@ -78,10 +78,17 @@
     .view-toggle button[aria-pressed="true"] { background: var(--primario); stroke: #fff; }
     .text-btn { font: inherit; font-size: 0.9rem; font-weight: 600; background: transparent; color: var(--primario); border: none; cursor: pointer; padding: 6px 8px; text-decoration: none; }
     .filters-panel { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .filters-panel[hidden] { display: none; }
     .filters-panel select { font: inherit; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; }
     .filters-panel button { font: inherit; font-weight: 600; background: var(--primario); color: #fff; border: none; border-radius: 10px; padding: 10px 18px; cursor: pointer; }
     .filters-panel button:hover { filter: brightness(1.08); }
+    /* Panel extra de "Más filtros": nivel de cocina, orden y Reset. Sus
+       selects no colapsan como los del panel principal: se muestran tal cual. */
+    .more-filters-panel { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+    .more-filters-panel[hidden] { display: none; }
+    .more-filters-panel label { display: flex; flex-direction: column; gap: 6px; font-size: 0.92rem; font-weight: 600; }
+    .more-filters-panel select { font: inherit; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; min-width: 200px; }
+    .more-filters-panel button { font: inherit; font-weight: 600; background: transparent; color: var(--primario); border: none; border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+    .more-filters-panel button:hover { filter: brightness(1.08); }
     /* Transición de 200ms como la lista de miembros del tema de Discord:
        los controles colapsados se encogen a 0 en vez de desaparecer de
        golpe; el gap de la fila también se anima para no dejar hueco. */
@@ -166,7 +173,7 @@
         <h1>{{ t.title }}</h1>
         <p class="subtitle">{{ t.subtitle }}</p>
       </header>
-      <form method="get" action="/recipes">
+      <form method="get" action="/recipes" id="recipes-form">
         <label class="search">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
           <input type="search" name="q" value="{{ q }}" placeholder="{{ t.search_placeholder }}" aria-label="{{ t.search_label }}">
@@ -177,7 +184,7 @@
           <button type="submit" name="effect" value="{{ value }}" class="chip {% if effect == value %}active{% endif %}">{{ value }} ({{ n }})</button>
           {% endfor %}
         </div>
-        <div class="filters-panel" id="filters-panel" hidden>
+        <div class="filters-panel">
           <select name="quality" {% if not quality %}class="is-default"{% endif %} aria-label="{{ t.filter_quality }}">
             <option value="">{{ t.filter_quality }}</option>
             {% for value, n in facets.quality.items() | sort %}
@@ -209,8 +216,27 @@
           <button type="button" data-view="grid" aria-label="{{ t.view_grid }}" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></button>
           <button type="button" data-view="list" aria-label="{{ t.view_list }}" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2"><path d="M8 5h13M8 12h13M8 19h13"></path><path d="M3 5h.1M3 12h.1M3 19h.1"></path></svg></button>
         </div>
-        <button type="button" class="text-btn" id="more-filters" aria-expanded="false" aria-controls="filters-panel" data-more="{{ t.more_filters }}" data-less="{{ t.less_filters }}">{{ t.more_filters }}</button>
+        <button type="button" class="text-btn" id="more-filters" aria-expanded="{% if more_open %}true{% else %}false{% endif %}" aria-controls="more-filters-panel" data-more="{{ t.more_filters }}" data-less="{{ t.less_filters }}">{% if more_open %}{{ t.less_filters }}{% else %}{{ t.more_filters }}{% endif %}</button>
         <a class="text-btn" href="/recipes">{{ t.clear_filters }}</a>
+      </div>
+      <div class="more-filters-panel" id="more-filters-panel" {% if not more_open %}hidden{% endif %}>
+        <label>{{ t.filter_level }}
+          <select name="level" id="level-select" form="recipes-form">
+            <option value="">{{ t.filter_level_any }}</option>
+            {% for value, n in facets.level.items() | sort %}
+            <option value="{{ value }}" {% if level == value %}selected{% endif %}>{% if value == "free" %}{{ t.level_free }}{% else %}{{ t.meta_level }} {{ value }}{% endif %} ({{ n }})</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>{{ t.sort_by }}
+          <select name="sort" id="sort-select" form="recipes-form">
+            <option value="catalog" {% if sort == "catalog" %}selected{% endif %}>{{ t.sort_catalog }}</option>
+            <option value="name" {% if sort == "name" %}selected{% endif %}>{{ t.sort_name }}</option>
+            <option value="energy" {% if sort == "energy" %}selected{% endif %}>{{ t.sort_energy }}</option>
+            <option value="level" {% if sort == "level" %}selected{% endif %}>{{ t.sort_level }}</option>
+          </select>
+        </label>
+        <button type="button" id="reset-more-filters">{{ t.reset_filters }}</button>
       </div>
       <p class="count" id="count" data-total="{{ total }}" data-of="{{ t.count_of }}" data-word="{{ t.recipes_word }}">{{ recipes | length }} {{ t.count_of }} {{ total }} {{ t.recipes_word }}</p>
       {% if recipes %}
@@ -325,15 +351,39 @@
           });
         });
       });
-      // Más filtros: muestra u oculta el panel de filtros.
+      // Más filtros: muestra u oculta el panel extra (nivel, orden, Reset).
       var more = document.getElementById("more-filters");
-      var panel = document.getElementById("filters-panel");
+      var panel = document.getElementById("more-filters-panel");
       if (more && panel) {
+        var openMore = function () {
+          panel.removeAttribute("hidden");
+          more.setAttribute("aria-expanded", "true");
+          more.textContent = more.getAttribute("data-less");
+        };
         more.addEventListener("click", function () {
           var hidden = panel.hasAttribute("hidden");
-          if (hidden) { panel.removeAttribute("hidden"); } else { panel.setAttribute("hidden", ""); }
-          more.setAttribute("aria-expanded", hidden ? "true" : "false");
-          more.textContent = hidden ? more.getAttribute("data-less") : more.getAttribute("data-more");
+          if (hidden) {
+            openMore();
+          } else {
+            panel.setAttribute("hidden", "");
+            more.setAttribute("aria-expanded", "false");
+            more.textContent = more.getAttribute("data-more");
+          }
+        });
+        // Tras un Reset la página recarga con #more-filters y el panel sigue abierto.
+        if (window.location.hash === "#more-filters" && panel.hasAttribute("hidden")) { openMore(); }
+      }
+      // Reset: solo limpia el nivel y el orden, el resto de filtros se mantiene.
+      var resetMore = document.getElementById("reset-more-filters");
+      var levelSelect = document.getElementById("level-select");
+      var sortSelect = document.getElementById("sort-select");
+      var recipesForm = document.getElementById("recipes-form");
+      if (resetMore && levelSelect && sortSelect && recipesForm) {
+        resetMore.addEventListener("click", function () {
+          levelSelect.value = "";
+          sortSelect.value = "catalog";
+          recipesForm.action = "/recipes#more-filters";
+          recipesForm.submit();
         });
       }
     })();

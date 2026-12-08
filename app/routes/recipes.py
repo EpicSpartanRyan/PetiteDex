@@ -16,6 +16,7 @@ from core.recipes import (
     facet_counts,
     filter_recipes,
     slugify,
+    sort_recipes,
 )
 from dependencies.database import SessionDep
 from models.recipe import IngredientPool, Recipe, RecipeNeighbor, RecipeSlot
@@ -23,6 +24,9 @@ from routes.pages import FRONTEND
 
 router = APIRouter()
 templates = Jinja2Templates(directory=Path(__file__).resolve().parent.parent / "templates")
+
+LEVEL_VALUES = {str(n) for n in range(1, 10)} | {"free"}
+SORT_VALUES = {"catalog", "name", "energy", "level"}
 
 
 def _views(session: Session, recipes: Sequence[Recipe]) -> list[RecipeView]:
@@ -105,16 +109,24 @@ async def list_recipes(
     category: str | None = None,
     method: str | None = None,
     effect: str | None = None,
+    level: str | None = None,
+    sort: str | None = None,
 ):
-    recipes = session.exec(select(Recipe).order_by(Recipe.name)).all()
+    level = level if level in LEVEL_VALUES else None
+    sort = sort if sort in SORT_VALUES else "catalog"
+    recipes = session.exec(select(Recipe).order_by(col(Recipe.id))).all()
     views = _views(session, recipes)
-    shown = filter_recipes(
-        views,
-        quality=quality or None,
-        category=category or None,
-        method=method or None,
-        query=q or None,
-        effect_family=effect or None,
+    shown = sort_recipes(
+        filter_recipes(
+            views,
+            quality=quality or None,
+            category=category or None,
+            method=method or None,
+            query=q or None,
+            effect_family=effect or None,
+            level=level,
+        ),
+        sort,
     )
     lang = resolve_lang(request.cookies.get("petitedex-lang"))
     return templates.TemplateResponse(
@@ -129,6 +141,9 @@ async def list_recipes(
             "category": category or "",
             "method": method or "",
             "effect": effect or "",
+            "level": level or "",
+            "sort": sort,
+            "more_open": bool(level or sort != "catalog"),
             "frontend": FRONTEND,
             "t": strings(lang),
             "lang": lang,

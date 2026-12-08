@@ -209,18 +209,32 @@ def test_filter_rows_collapse(client):
 
 
 def test_more_filters_button_toggles_panel(client):
-    """'Más filtros' hides/shows the filters panel, swapping its label.
+    """'Más filtros' opens the extra panel (level, sort, Reset), like the original.
 
-    The panel starts hidden, and `.filters-panel[hidden]` must beat the
-    panel's own `display: flex`, which used to keep it visible always.
+    The main filters row stays visible; the button toggles the second
+    panel only. The panel renders open when a level or a non-default
+    sort is active.
     """
     response = client.get("/recipes")
     assert response.status_code == 200
-    assert ".filters-panel[hidden] { display: none; }" in response.text
-    assert 'id="filters-panel" hidden' in response.text
+    assert ".more-filters-panel[hidden] { display: none; }" in response.text
+    assert 'id="more-filters-panel" hidden' in response.text
     assert 'id="more-filters" aria-expanded="false"' in response.text
+    assert 'aria-controls="more-filters-panel"' in response.text
     assert 'data-more="Más filtros" data-less="Menos filtros"' in response.text
-    assert 'more.textContent = hidden ? more.getAttribute("data-less") : more.getAttribute("data-more");' in response.text
+    assert 'name="level"' in response.text
+    assert 'Nv. 3 (12)' in response.text
+    assert 'Free cooking (9)' in response.text
+    assert 'name="sort"' in response.text
+    assert 'id="reset-more-filters"' in response.text
+    # The main filters row is visible, not hidden behind the button.
+    assert 'class="filters-panel"' in response.text
+    assert 'id="filters-panel" hidden' not in response.text
+
+    response = client.get("/recipes?level=3&sort=name")
+    assert response.status_code == 200
+    assert 'id="more-filters-panel" hidden' not in response.text
+    assert 'id="more-filters" aria-expanded="true"' in response.text
 
     client.cookies.set("petitedex-lang", "en")
     try:
@@ -229,6 +243,59 @@ def test_more_filters_button_toggles_panel(client):
         assert 'data-more="More filters" data-less="Fewer filters"' in response.text
     finally:
         client.cookies.clear()
+
+
+def test_level_filter(client):
+    response = client.get("/recipes?level=3")
+    assert response.status_code == 200
+    assert "12 de 153 recetas" in response.text
+    response = client.get("/recipes?level=free")
+    assert response.status_code == 200
+    assert "9 de 153 recetas" in response.text
+
+
+def test_sort_orders(client):
+    response = client.get("/recipes")
+    assert response.status_code == 200
+    # Catalog order is the seed order: Blissful Floral & Fruit Tea first.
+    assert response.text.index("Blissful Floral &amp; Fruit Tea") < response.text.index("Aromatic Fruit Tea")
+    response = client.get("/recipes?sort=name")
+    assert response.status_code == 200
+    assert response.text.index("Aromatic Fruit Tea") < response.text.index("Wheat Cake")
+    response = client.get("/recipes?sort=energy")
+    assert response.status_code == 200
+    assert response.text.index("Dreamy Chili-Garlic Crab Pot") < response.text.index("Aromatic Fruit Tea")
+    response = client.get("/recipes?sort=level")
+    assert response.status_code == 200
+    first_meta = response.text.split('class="card-meta"', 1)[1][:60]
+    assert "Nv. 1" in first_meta
+    last_meta = response.text.rsplit('class="card-meta"', 1)[1][:60]
+    assert "Nv." not in last_meta
+
+
+def test_reset_more_filters_resets_only_its_panel(client):
+    """Reset clears only level and sort, keeping the other filters."""
+    response = client.get("/recipes")
+    assert response.status_code == 200
+    assert 'id="reset-more-filters"' in response.text
+    assert 'levelSelect.value = "";' in response.text
+    assert 'sortSelect.value = "catalog";' in response.text
+    assert 'recipesForm.action = "/recipes#more-filters";' in response.text
+
+
+def test_reset_target_keeps_other_filters(client):
+    """The URL Reset submits to keeps quality, drops level/sort."""
+    import re
+
+    def count(response):
+        match = re.search(r"(\d+) de 153 recetas", response.text)
+        assert match is not None
+        return int(match.group(1))
+
+    before = client.get("/recipes?quality=Rare&level=3&sort=name")
+    after = client.get("/recipes?quality=Rare")
+    assert count(after) > count(before)
+    assert 'id="more-filters-panel" hidden' in after.text
 
 
 def test_list_shows_dish_images(client):
