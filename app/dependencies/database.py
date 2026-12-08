@@ -5,7 +5,14 @@ from typing import Annotated
 from fastapi import Depends
 from sqlmodel import Session, SQLModel, create_engine
 
-# Se importa por su efecto: registra el modelo en SQLModel.metadata para create_all().
+# Se importan por su efecto: registran los modelos en SQLModel.metadata para create_all().
+from models.recipe import (  # noqa: F401
+    Ingredient,
+    IngredientPool,
+    Recipe,
+    RecipeNeighbor,
+    RecipeSlot,
+)
 from models.user import User  # noqa: F401
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./fastvercel.db")

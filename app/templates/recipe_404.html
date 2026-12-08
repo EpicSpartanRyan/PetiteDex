@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Receta no encontrada — PetiteDex</title>
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("fastvercel-theme"); } catch (e) {}
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --fondo: #FAF6F6;
+      --tarjeta: #EFE0E3;
+      --primario: #9D4E5E;
+      --secundario: #C98A96;
+      --texto: #332326;
+      --borde: #E2C6CB;
+      --suave: #7D5B63;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --fondo: #0B0A14;
+      --tarjeta: #1C1A2E;
+      --primario: #8B7CF6;
+      --secundario: #5B5BD6;
+      --texto: #EDEDF7;
+      --borde: #2E2B4A;
+      --suave: #A9A8C4;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); text-align: center; padding: 96px 20px; }
+    h1 { font-size: 2rem; margin: 0 0 8px; }
+    p { color: var(--suave); line-height: 1.6; }
+    a { color: var(--primario); font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>Esa receta no existe</h1>
+  <p>No hay ninguna receta con el identificador “{{ slug }}”.</p>
+  <p><a href="/recipes">← Volver a recetas</a></p>
+</body>
+</html>

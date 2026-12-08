@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recetario — PetiteDex</title>
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("fastvercel-theme"); } catch (e) {}
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --fondo: #FAF6F6;
+      --tarjeta: #EFE0E3;
+      --primario: #9D4E5E;
+      --secundario: #C98A96;
+      --texto: #332326;
+      --borde: #E2C6CB;
+      --suave: #7D5B63;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --fondo: #0B0A14;
+      --tarjeta: #1C1A2E;
+      --primario: #8B7CF6;
+      --secundario: #5B5BD6;
+      --texto: #EDEDF7;
+      --borde: #2E2B4A;
+      --suave: #A9A8C4;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); }
+    .shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+    .sidebar { background: var(--tarjeta); border-right: 1px solid var(--borde); padding: 20px 16px; display: flex; flex-direction: column; gap: 24px; position: sticky; top: 0; height: 100vh; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 700; color: var(--texto); text-decoration: none; }
+    .brand .planet { width: 26px; height: 26px; border-radius: 50%; background: var(--primario); display: inline-block; box-shadow: inset -6px -4px 0 var(--secundario); flex: none; }
+    .nav-section { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--suave); margin: 0 0 8px; }
+    .nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .nav a, .nav span { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 10px; color: var(--texto); text-decoration: none; font-weight: 600; }
+    .nav a:hover { background: var(--fondo); }
+    .nav a.active { background: var(--primario); color: #fff; }
+    .nav span { color: var(--suave); font-weight: 500; cursor: default; }
+    .soon { font-size: 0.75rem; font-weight: 600; background: var(--fondo); color: var(--suave); border-radius: 999px; padding: 2px 8px; }
+    .sidebar .theme-toggle { margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 0.9rem; font-weight: 600; color: var(--texto); }
+    .switch { position: relative; display: inline-block; width: 52px; height: 28px; }
+    .switch input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+    .switch .track { position: absolute; inset: 0; background: var(--secundario); border-radius: 999px; transition: background 0.2s; }
+    .switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; background: #fff; border-radius: 50%; transition: transform 0.2s; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+    .switch input:checked + .track::after { transform: translateX(24px); }
+    .switch input:focus-visible + .track { outline: 2px solid var(--primario); outline-offset: 2px; }
+    .content { padding: 28px 28px 64px; min-width: 0; }
+    header h1 { font-size: 2rem; margin: 0 0 4px; }
+    .subtitle { color: var(--suave); margin: 0 0 20px; line-height: 1.5; }
+    .search { display: flex; align-items: center; gap: 10px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; }
+    .search svg { flex: none; stroke: var(--suave); }
+    .search input { flex: 1; border: none; background: transparent; color: var(--texto); font: inherit; outline: none; min-width: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip { font: inherit; font-size: 0.9rem; font-weight: 600; background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); border-radius: 999px; padding: 7px 14px; cursor: pointer; }
+    .chip:hover { border-color: var(--primario); }
+    .chip.active { background: var(--primario); border-color: var(--primario); color: #fff; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    .segments { display: inline-flex; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 999px; padding: 3px; }
+    .segments button { font: inherit; font-size: 0.9rem; font-weight: 600; background: transparent; color: var(--texto); border: none; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+    .segments button[aria-pressed="true"] { background: var(--primario); color: #fff; }
+    .view-toggle { display: inline-flex; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; padding: 3px; }
+    .view-toggle button { background: transparent; border: none; border-radius: 8px; padding: 6px 8px; cursor: pointer; stroke: var(--texto); line-height: 0; }
+    .view-toggle button[aria-pressed="true"] { background: var(--primario); stroke: #fff; }
+    .text-btn { font: inherit; font-size: 0.9rem; font-weight: 600; background: transparent; color: var(--primario); border: none; cursor: pointer; padding: 6px 8px; text-decoration: none; }
+    .filters-panel { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .filters-panel select { font: inherit; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; }
+    .filters-panel button { font: inherit; font-weight: 600; background: var(--primario); color: #fff; border: none; border-radius: 10px; padding: 10px 18px; cursor: pointer; }
+    .filters-panel button:hover { filter: brightness(1.08); }
+    .count { color: var(--suave); font-size: 0.92rem; margin: 0 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+    .grid.list { grid-template-columns: 1fr; }
+    .card { position: relative; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px rgb(15 23 42 / 0.05); }
+    .card .badge { display: inline-block; background: var(--primario); color: #fff; font-size: 0.8rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; margin-bottom: 12px; }
+    .card-main { display: block; color: inherit; text-decoration: none; text-align: center; }
+    .disc { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 12px; background: var(--fondo); border: 2px solid var(--primario); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; color: var(--primario); }
+    .card.unlocked .disc { background: var(--primario); color: #fff; }
+    .card-title { display: block; font-size: 1.02rem; font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
+    .card-meta { display: block; color: var(--suave); font-size: 0.9rem; }
+    .toggle { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--borde); background: var(--fondo); cursor: pointer; padding: 0; color: transparent; font-size: 0.85rem; line-height: 1; }
+    .toggle[aria-pressed="true"] { background: var(--primario); border-color: var(--primario); color: #fff; }
+    .grid.list .card-main { display: flex; align-items: center; gap: 16px; text-align: left; }
+    .grid.list .disc { width: 56px; height: 56px; margin: 0; font-size: 1.4rem; flex: none; }
+    .grid.list .card .badge { margin-bottom: 0; }
+    .empty { color: var(--suave); text-align: center; padding: 32px 0; }
+    footer { text-align: center; color: var(--suave); font-size: 0.85rem; margin-top: 40px; }
+    @media (max-width: 860px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; border-right: none; border-bottom: 1px solid var(--borde); padding: 12px 16px; gap: 12px; }
+      .sidebar nav { flex: 1 1 100%; }
+      .nav { display: flex; flex-wrap: wrap; }
+      .sidebar .theme-toggle { margin-top: 0; }
+      .content { padding: 20px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/"><span class="planet" aria-hidden="true"></span>PetiteDex</a>
+      <nav>
+        <p class="nav-section">Guías</p>
+        <ul class="nav">
+          <li><a href="/">Inicio</a></li>
+          <li><a href="/recipes" class="active">Recetas</a></li>
+          <li><span>Flores <em class="soon">pronto</em></span></li>
+          <li><span>Vecinos <em class="soon">pronto</em></span></li>
+          <li><span>Muebles <em class="soon">pronto</em></span></li>
+          <li><span>Starsea <em class="soon">pronto</em></span></li>
+          <li><span>Atuendos <em class="soon">pronto</em></span></li>
+        </ul>
+      </nav>
+      <label class="theme-toggle" for="theme-toggle">
+        <span id="theme-label">☀ Light</span>
+        <span class="switch">
+          <input type="checkbox" id="theme-toggle" aria-label="Cambiar entre modo claro y oscuro">
+          <span class="track"></span>
+        </span>
+      </label>
+    </aside>
+    <div class="content">
+      <header>
+        <h1>Recetario</h1>
+        <p class="subtitle">Platos, ingredientes y desbloqueos de Petit Planet.</p>
+      </header>
+      <form method="get" action="/recipes">
+        <label class="search">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 5 5"></path></svg>
+          <input type="search" name="q" value="{{ q }}" placeholder="Buscar platos o ingredientes" aria-label="Buscar platos o ingredientes">
+        </label>
+        <div class="chips" role="group" aria-label="Efecto de cocina">
+          <button type="submit" name="effect" value="" class="chip {% if not effect %}active{% endif %}">Todos</button>
+          {% for value, n in facets.effect_family.items() | sort %}
+          <button type="submit" name="effect" value="{{ value }}" class="chip {% if effect == value %}active{% endif %}">{{ value }} ({{ n }})</button>
+          {% endfor %}
+        </div>
+        <div class="filters-panel" id="filters-panel" hidden>
+          <select name="quality" aria-label="Calidad">
+            <option value="">Calidad (todas)</option>
+            {% for value, n in facets.quality.items() | sort %}
+            <option value="{{ value }}" {% if quality == value %}selected{% endif %}>{{ value }} ({{ n }})</option>
+            {% endfor %}
+          </select>
+          <select name="category" aria-label="Categoría">
+            <option value="">Categoría (todas)</option>
+            {% for value, n in facets.category.items() | sort %}
+            <option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ value }} ({{ n }})</option>
+            {% endfor %}
+          </select>
+          <select name="method" aria-label="Método">
+            <option value="">Método (todos)</option>
+            {% for value, n in facets.method.items() | sort %}
+            <option value="{{ value }}" {% if method == value %}selected{% endif %}>{{ value }} ({{ n }})</option>
+            {% endfor %}
+          </select>
+          <button type="submit">Filtrar</button>
+        </div>
+      </form>
+      <div class="toolbar">
+        <div class="segments" role="group" aria-label="Estado de desbloqueo">
+          <button type="button" data-status="all" aria-pressed="true">Todos</button>
+          <button type="button" data-status="unlocked" aria-pressed="false">Desbloqueados</button>
+          <button type="button" data-status="locked" aria-pressed="false">Bloqueados</button>
+        </div>
+        <div class="view-toggle" role="group" aria-label="Vista">
+          <button type="button" data-view="grid" aria-label="Vista en cuadrícula" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg></button>
+          <button type="button" data-view="list" aria-label="Vista en lista" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke-width="2"><path d="M8 5h13M8 12h13M8 19h13"></path><path d="M3 5h.1M3 12h.1M3 19h.1"></path></svg></button>
+        </div>
+        <button type="button" class="text-btn" id="more-filters" aria-expanded="false" aria-controls="filters-panel">Más filtros</button>
+        <a class="text-btn" href="/recipes">Limpiar filtros</a>
+      </div>
+      <p class="count" id="count" data-total="{{ total }}">{{ recipes | length }} de {{ total }} recetas</p>
+      {% if recipes %}
+      <div class="grid" id="grid">
+        {% for r in recipes %}
+        <article class="card" data-recipe="{{ r.id }}">
+          <span class="badge">{{ r.category }}</span>
+          <a class="card-main" href="/recipes/{{ r.slug }}">
+            <span class="disc" aria-hidden="true">{{ r.name[0] }}</span>
+            <strong class="card-title">{{ r.name }}</strong>
+            <span class="card-meta">{% if r.level %}Nv. {{ r.level }} · {% endif %}{{ r.energy }} energía</span>
+          </a>
+          <button type="button" class="toggle" data-toggle="{{ r.id }}" aria-label="Marcar desbloqueada: {{ r.name }}" aria-pressed="false">✓</button>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="empty">Ninguna receta coincide con esos filtros.</p>
+      {% endif %}
+      <footer>PetiteDex — datos del juego, diseño propio.</footer>
+    </div>
+  </div>
+
+  {% for lib in frontend %}
+  <script src="{{ lib.cdn }}"></script>
+  {% endfor %}
+  <script>
+    // Tema: el interruptor refleja el modo activo y lo guarda.
+    (function () {
+      var toggle = document.getElementById("theme-toggle");
+      var label = document.getElementById("theme-label");
+      function apply(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        toggle.checked = theme === "dark";
+        label.textContent = theme === "dark" ? "☾ Dark" : "☀ Light";
+      }
+      apply(document.documentElement.getAttribute("data-theme") || "light");
+      toggle.addEventListener("change", function () {
+        var theme = toggle.checked ? "dark" : "light";
+        apply(theme);
+        try { localStorage.setItem("fastvercel-theme", theme); } catch (e) {}
+      });
+    })();
+    // Desbloqueos: solo en este navegador, en localStorage.
+    (function () {
+      var KEY = "petitedex-unlocked";
+      var unlocked = {};
+      try { unlocked = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { unlocked = {}; }
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(unlocked)); } catch (e) {} }
+      var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
+      function paint(card) {
+        var id = card.getAttribute("data-recipe");
+        var on = !!unlocked[id];
+        card.classList.toggle("unlocked", on);
+        var btn = card.querySelector(".toggle");
+        if (btn) { btn.setAttribute("aria-pressed", on ? "true" : "false"); }
+      }
+      cards.forEach(paint);
+      document.querySelectorAll(".toggle").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var card = btn.closest(".card");
+          var id = card.getAttribute("data-recipe");
+          if (unlocked[id]) { delete unlocked[id]; } else { unlocked[id] = true; }
+          save();
+          paint(card);
+          applyStatus();
+        });
+      });
+      // Segmentos: filtran las tarjetas ya cargadas.
+      var status = "all";
+      var count = document.getElementById("count");
+      var total = count ? parseInt(count.getAttribute("data-total") || "0", 10) : 0;
+      function applyStatus() {
+        var visible = 0;
+        cards.forEach(function (card) {
+          var on = card.classList.contains("unlocked");
+          var show = status === "all" || (status === "unlocked" && on) || (status === "locked" && !on);
+          card.style.display = show ? "" : "none";
+          if (show) { visible += 1; }
+        });
+        if (count) { count.textContent = visible + " de " + total + " recetas"; }
+      }
+      document.querySelectorAll(".segments button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          status = btn.getAttribute("data-status");
+          document.querySelectorAll(".segments button").forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          applyStatus();
+        });
+      });
+      // Vista cuadrícula / lista.
+      var grid = document.getElementById("grid");
+      document.querySelectorAll(".view-toggle button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var view = btn.getAttribute("data-view");
+          if (grid) { grid.classList.toggle("list", view === "list"); }
+          document.querySelectorAll(".view-toggle button").forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+        });
+      });
+      // Más filtros: muestra u oculta el panel de filtros.
+      var more = document.getElementById("more-filters");
+      var panel = document.getElementById("filters-panel");
+      if (more && panel) {
+        more.addEventListener("click", function () {
+          var hidden = panel.hasAttribute("hidden");
+          if (hidden) { panel.removeAttribute("hidden"); } else { panel.setAttribute("hidden", ""); }
+          more.setAttribute("aria-expanded", hidden ? "true" : "false");
+        });
+      }
+    })();
+    // GSAP: entrada de la cabecera y las tarjetas.
+    if (window.gsap) {
+      gsap.from("header", { y: -16, opacity: 0, duration: 0.7, ease: "power3.out" });
+      gsap.from(".card", { y: 24, opacity: 0, duration: 0.6, stagger: 0.03, ease: "power3.out", delay: 0.15 });
+    }
+    // Motion: las tarjetas se levantan al pasar el puntero.
+    if (window.Motion) {
+      document.querySelectorAll(".card").forEach(function (card) {
+        card.addEventListener("mouseenter", function () {
+          Motion.animate(card, { scale: 1.03, y: -4 }, { duration: 0.2, ease: "easeOut" });
+        });
+        card.addEventListener("mouseleave", function () {
+          Motion.animate(card, { scale: 1, y: 0 }, { duration: 0.2, ease: "easeOut" });
+        });
+      });
+    }
+  </script>
+</body>
+</html>

@@ -65,6 +65,22 @@ database file, and nothing the user did not ask for.
   `app/templates/usuarios.html` plus the `_user_row*.html` partials. The
   JSON API at `/users` is a separate presentation over the same store.
 
+## Recipes
+
+- Phase 1 of the PetiteDex reskin: the recipe book lives in
+  `app/models/recipe.py` (recipes, slots, ingredients, pools, neighbors),
+  `app/core/recipes.py` (pure: seed parsing, slug/level normalization,
+  list filtering, facet counts), `app/services/seed_recipes.py` (shell:
+  reads `app/data/recipes_seed.json` once and inserts it in one
+  transaction), and `app/routes/recipes.py` (shell: `GET /recipes` with
+  `q` / `quality` / `category` / `method`, `GET /recipes/{slug}`).
+- The seed holds 153 recipes, 463 ingredients, 107 pools, 421 slots and
+  151 neighbor reactions, all game facts from the public inline data of
+  the original guide. No prose, images or models were copied, and no
+  disallowed fragment was fetched.
+- New seams: `GET /recipes` and `GET /recipes/{slug}` (404 page when the
+  slug is unknown). Test at the public endpoint, never at internals.
+
 ## MCP servers
 
 - Four servers, in the versioned `.vscode/cline_mcp_settings.json`,

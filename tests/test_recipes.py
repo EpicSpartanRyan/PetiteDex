@@ -1,0 +1,122 @@
+from conftest import test_engine
+from sqlalchemy import func
+from sqlmodel import Session, select
+
+from core.recipes import RecipeView, filter_recipes, normalize_level, slugify
+from models.recipe import Ingredient, IngredientPool, Recipe, RecipeNeighbor, RecipeSlot
+
+
+def test_seed_counts():
+    with Session(test_engine) as session:
+        assert session.exec(select(func.count()).select_from(Recipe)).one() == 153
+        assert (
+            session.exec(select(func.count()).select_from(Ingredient)).one() == 463
+        )
+        assert (
+            session.exec(
+                select(func.count(func.distinct(IngredientPool.pool))).select_from(
+                    IngredientPool
+                )
+            ).one()
+            == 107
+        )
+        assert (
+            session.exec(select(func.count()).select_from(RecipeSlot)).one() == 421
+        )
+        assert (
+            session.exec(select(func.count()).select_from(RecipeNeighbor)).one()
+            == 151
+        )
+
+
+def test_list_renders(client):
+    response = client.get("/recipes")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "Grain Porridge" in response.text
+    assert "153 de 153 recetas" in response.text
+
+
+def test_filter_by_quality(client):
+    with Session(test_engine) as session:
+        rare = session.exec(select(Recipe).where(Recipe.quality == "Rare")).first()
+    response = client.get("/recipes?quality=Rare")
+    assert response.status_code == 200
+    assert "30 de 153 recetas" in response.text
+    assert rare.name in response.text
+
+
+def test_filter_by_effect(client):
+    with Session(test_engine) as session:
+        rows = session.exec(
+            select(Recipe).where(Recipe.effect_family == "Mighty Strike")
+        ).all()
+    response = client.get("/recipes?effect=Mighty+Strike")
+    assert response.status_code == 200
+    assert f"{len(rows)} de 153 recetas" in response.text
+    assert rows[0].name in response.text
+
+
+def test_search(client):
+    response = client.get("/recipes?q=porridge")
+    assert response.status_code == 200
+    assert "Grain Porridge" in response.text
+
+
+def test_detail_renders(client):
+    response = client.get("/recipes/grain-porridge")
+    assert response.status_code == 200
+    assert "Grain Porridge" in response.text
+    assert "Mighty Strike I" in response.text
+    assert "Rebella" in response.text
+    assert "Grain" in response.text
+
+
+def test_detail_not_found(client):
+    response = client.get("/recipes/no-existe")
+    assert response.status_code == 404
+    assert "no existe" in response.text
+
+
+def test_slugify():
+    assert slugify("Forager's Salad") == "foragers-salad"
+    assert slugify("Orchard Party No.\xa01") == "orchard-party-no-1"
+    assert slugify("Blissful Floral & Fruit Tea") == "blissful-floral-fruit-tea"
+
+
+def test_normalize_level():
+    assert normalize_level(2) == "2"
+    assert normalize_level("Free cooking") == "Free cooking"
+    assert normalize_level(None) is None
+
+
+def test_filter_recipes_pure():
+    a = RecipeView(
+        id=1,
+        slug="a",
+        name="Apple Pie",
+        quality="Common",
+        category="Simple",
+        method="Oven",
+        energy=10,
+        price=5,
+        learn_mastery=1,
+        craft_mastery=2,
+        description="sweet",
+    )
+    b = RecipeView(
+        id=2,
+        slug="b",
+        name="Beef Stew",
+        quality="Rare",
+        category="Banquet",
+        method="Cooking Pot",
+        energy=20,
+        price=9,
+        learn_mastery=1,
+        craft_mastery=2,
+        description="hearty",
+    )
+    assert filter_recipes([a, b], quality="Rare") == [b]
+    assert filter_recipes([a, b], query="pie") == [a]
+    assert filter_recipes([a, b]) == [a, b]
