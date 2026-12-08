@@ -95,7 +95,9 @@ database file, and nothing the user did not ask for.
   filter rows are collapsible: collapsed, the effect chips and the
   unlock segments show only the active control, and the selects show
   only the ones with a non-default value (`is-default` marks the
-  rest); hovering —or focusing a control in— the row expands it. The pages are bilingual (es/en) via
+  rest); hovering —or focusing a control in— the row expands it with
+  a 200ms transition (max-width, opacity, padding, gap), like the
+  member list in the Discord theme. The pages are bilingual (es/en) via
   `app/core/i18n.py`; the sidebar language select stores the choice in
   the `petitedex-lang` cookie.
 

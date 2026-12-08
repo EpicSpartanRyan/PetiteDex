@@ -186,12 +186,16 @@ def test_nav_icon_css_not_squeezed(client):
 
 
 def test_filter_rows_collapse(client):
-    """Filter rows collapse to the active / non-default control only."""
+    """Filter rows collapse to the active / non-default control only,
+    with a 200ms transition like the Discord theme's member list."""
     response = client.get("/recipes")
     assert response.status_code == 200
     assert ".chips:not(:hover):not(:focus-within) .chip:not(.active)" in response.text
     assert ".segments:not(:hover):not(:focus-within)" in response.text
     assert ".filters-panel:not(:hover):not(:focus-within) select.is-default" in response.text
+    assert "transition: max-width 0.2s ease, opacity 0.2s ease, padding 0.2s ease, border-width 0.2s ease;" in response.text
+    assert ".chips:not(:hover):not(:focus-within) { gap: 0; }" in response.text
+    assert ".chip:not(.active) { display: none; }" not in response.text
     # All three selects are at their default value: all carry is-default.
     assert response.text.count('class="is-default"') == 3
     # The Filtrar submit button stays visible as the hover target.
