@@ -149,6 +149,21 @@ def test_dish_images_served(client):
         assert "image/webp" in response.headers["content-type"]
 
 
+def test_nav_lottie_icons_served(client):
+    for name in ("home", "recipes", "flowers", "neighbors", "furniture", "starsea", "outfits"):
+        response = client.get(f"/static/lottie/{name}.json")
+        assert response.status_code == 200
+        assert "application/json" in response.headers["content-type"]
+        assert response.json()["v"] == "5.7.4"
+
+
+def test_list_has_nav_lottie_icons(client):
+    response = client.get("/recipes")
+    for name in ("home", "recipes", "flowers", "neighbors", "furniture", "starsea", "outfits"):
+        assert f'data-lottie="{name}"' in response.text
+    assert "lottie.loadAnimation" in response.text
+
+
 def test_list_shows_dish_images(client):
     response = client.get("/recipes")
     assert "/static/img/method-cooking-pot.webp" in response.text

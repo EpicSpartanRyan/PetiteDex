@@ -85,7 +85,10 @@ database file, and nothing the user did not ask for.
   shows it in a circular frame. Per-dish art lives in
   `app/static/img/dish-<recipe-slug>.webp` and the card/detail `<img>`
   tries it first, falling back to the method image with `onerror` when
-  the file does not exist yet. The pages are bilingual (es/en) via
+  the file does not exist yet. The sidebar nav items each carry a
+  small original Lottie icon (`app/static/lottie/<name>.json`, local
+  files, loaded with the lottie-web already in `FRONTEND`); the icon
+  on the active item turns white via a CSS filter. The pages are bilingual (es/en) via
   `app/core/i18n.py`; the sidebar language select stores the choice in
   the `petitedex-lang` cookie.
 
