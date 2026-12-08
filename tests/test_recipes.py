@@ -222,9 +222,13 @@ def test_more_filters_button_toggles_panel(client):
     assert 'data-more="Más filtros" data-less="Menos filtros"' in response.text
     assert 'more.textContent = hidden ? more.getAttribute("data-less") : more.getAttribute("data-more");' in response.text
 
-    response = client.get("/recipes", cookies={"petitedex-lang": "en"})
-    assert response.status_code == 200
-    assert 'data-more="More filters" data-less="Fewer filters"' in response.text
+    client.cookies.set("petitedex-lang", "en")
+    try:
+        response = client.get("/recipes")
+        assert response.status_code == 200
+        assert 'data-more="More filters" data-less="Fewer filters"' in response.text
+    finally:
+        client.cookies.clear()
 
 
 def test_list_shows_dish_images(client):
@@ -257,18 +261,26 @@ def test_dish_images_not_circularly_cropped(client):
 
 
 def test_language_english(client):
-    response = client.get("/recipes", cookies={"petitedex-lang": "en"})
-    assert response.status_code == 200
-    assert "Recipe Book" in response.text
-    assert "153 of 153 recipes" in response.text
-    assert "Search dishes or ingredients" in response.text
+    client.cookies.set("petitedex-lang", "en")
+    try:
+        response = client.get("/recipes")
+        assert response.status_code == 200
+        assert "Recipe Book" in response.text
+        assert "153 of 153 recipes" in response.text
+        assert "Search dishes or ingredients" in response.text
+    finally:
+        client.cookies.clear()
 
 
 def test_language_english_detail(client):
-    response = client.get("/recipes/grain-porridge", cookies={"petitedex-lang": "en"})
-    assert response.status_code == 200
-    assert "Details" in response.text
-    assert "Ingredients" in response.text
+    client.cookies.set("petitedex-lang", "en")
+    try:
+        response = client.get("/recipes/grain-porridge")
+        assert response.status_code == 200
+        assert "Details" in response.text
+        assert "Ingredients" in response.text
+    finally:
+        client.cookies.clear()
 
 
 def test_resolve_lang():
