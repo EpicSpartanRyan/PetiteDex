@@ -1,5 +1,12 @@
 {
   "skills": {
+    "animejs": {
+      "commit": "1da73febff0c3e1dfefc07f8a5ef8f7d1dfdb6cd",
+      "computedHash": "44f9ade0880f61041c326738b3fc39dc06887f9384fc8cf344c62503c8187f21",
+      "skillPath": ".claude/skills/animejs/SKILL.md",
+      "source": "freshtechbro/claudedesignskills",
+      "sourceType": "github"
+    },
     "caveman-commit": {
       "commit": "41d4d9afb04a62a4ced3285326998b44895493b1",
       "computedHash": "2c1472fb59eedd3cfba0b6512dc470a00287343ade421db55c21a6fb52afbe86",
@@ -29,10 +36,66 @@
       "sourceType": "github"
     },
     "functional-core-imperative-shell": {
-      "commit": "6a0a00b656a40aae5306586f94ae3bda1fe9a743",
-      "computedHash": "045175144ab1b02266a8b5bd888b97dc881edf11167137dad682f2a76b1d2e1c",
+      "commit": "163bd6ca51001fa5bb348b0e79d987f6127b0145",
+      "computedHash": "af90a0b4d1614c24141c3cfc86c957c35b34a89cb745c77084b24de512cb389b",
       "skillPath": "skills/functional-core-imperative-shell/SKILL.md",
       "source": "EpicSpartanRyan/functional-core-imperative-shell",
+      "sourceType": "github"
+    },
+    "gsap-core": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "dfc8ba849fa8b81c8cc60964ee2a5fa8db4b2a2611801cf549a5b267b8284fa5",
+      "skillPath": "skills/gsap-core/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-frameworks": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "25f2f1f85c3d7a6431623c50e894af58213cc96d4e6660564be80ca011b883f6",
+      "skillPath": "skills/gsap-frameworks/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-performance": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "4dd4382cad329927a248fbe55c426901f2bf4f5c598db6ef5ec38c19861b829f",
+      "skillPath": "skills/gsap-performance/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-plugins": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "328b52a98e9704c0349ba2cee23a6a92376c06b6b1fd3e60e5c20395b55e25e8",
+      "skillPath": "skills/gsap-plugins/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-react": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "35fd08f2cbfc945f1a8cdd39e232882a19e27781a4043ee1bc71f65432f03389",
+      "skillPath": "skills/gsap-react/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-scrolltrigger": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "c29c5a0fb1506a7f577fe68282eafc6df14b8d2b8ecd24f1f05836f5a0957b67",
+      "skillPath": "skills/gsap-scrolltrigger/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-timeline": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "622140f48b7aa6bcf2f4d4c050b8fa20effa533688a1650854f5ffc1be169a0b",
+      "skillPath": "skills/gsap-timeline/SKILL.md",
+      "source": "greensock/gsap-skills",
+      "sourceType": "github"
+    },
+    "gsap-utils": {
+      "commit": "aed9cfd3277740755f6bfc1155c7aa645403b760",
+      "computedHash": "d05b56284eea0118d481b8c673aff27cae66199282995bfe78315785f561002d",
+      "skillPath": "skills/gsap-utils/SKILL.md",
+      "source": "greensock/gsap-skills",
       "sourceType": "github"
     },
     "implement": {
@@ -47,6 +110,27 @@
       "computedHash": "129b1eba6d106c1d095baefd30578c6303b93119fcd21bd5583ebd34592f3acc",
       "skillPath": "skills/investigate-first/SKILL.md",
       "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "lottie-animations": {
+      "commit": "1da73febff0c3e1dfefc07f8a5ef8f7d1dfdb6cd",
+      "computedHash": "fd15f9bdf4fc749b57dd0179e2a2a8b2b98eb6245375bac10f28da0ecc9ac1e1",
+      "skillPath": ".claude/skills/lottie-animations/SKILL.md",
+      "source": "freshtechbro/claudedesignskills",
+      "sourceType": "github"
+    },
+    "motion-director": {
+      "commit": "f34fb2581199634686df6df53e3093fc92f53b95",
+      "computedHash": "f86ffb5d7f090428f2c224bb0c69a28758fe1c5fe90de6e37f07df8817ee9687",
+      "skillPath": "skills/motion-director/SKILL.md",
+      "source": "frankxai/awesome-motion-design-agent-skills",
+      "sourceType": "github"
+    },
+    "motion-framer": {
+      "commit": "1da73febff0c3e1dfefc07f8a5ef8f7d1dfdb6cd",
+      "computedHash": "2e05ad07a17ba0a77a65653e2e6994ca33e6e59cff0a3a09fcd45d6a4976a6ea",
+      "skillPath": ".claude/skills/motion-framer/SKILL.md",
+      "source": "freshtechbro/claudedesignskills",
       "sourceType": "github"
     },
     "safe-refactor": {
@@ -75,6 +159,13 @@
       "computedHash": "09b0e3a4689c1c38a3b8fc6ef57a1d4165aa33c0013d546dbde9dd348941a319",
       "skillPath": "skills/verification-before-completion/SKILL.md",
       "source": "obra/superpowers",
+      "sourceType": "github"
+    },
+    "web-motion-auditor": {
+      "commit": "f34fb2581199634686df6df53e3093fc92f53b95",
+      "computedHash": "65d2439e260527cc05002c92735cffaf74d39ca2cf71a5ece677773cfe899d9a",
+      "skillPath": "skills/web-motion-auditor/SKILL.md",
+      "source": "frankxai/awesome-motion-design-agent-skills",
       "sourceType": "github"
     },
     "writing-plans": {
