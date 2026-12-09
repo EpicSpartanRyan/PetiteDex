@@ -19,7 +19,17 @@
 		// (/var/run/docker.sock -> /var/run/docker-host.sock) por sí mismo:
 		// no hace falta ni montar nada a mano ni instalar el CLI aparte.
 		// Solo surte efecto tras reconstruir el devcontainer.
-		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+		// "moby": false instala el CLI de Docker CE en vez del build OSS de
+		// Moby, que es el que testcontainers espera (igual que en GodotNakama).
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1.10.3": {
+			"moby": false
+		}
+	},
+
+	// testcontainers levanta los contenedores en el daemon del host; desde
+	// dentro del devcontainer hay que alcanzarlos por host.docker.internal.
+	"remoteEnv": {
+		"TESTCONTAINERS_HOST_OVERRIDE": "host.docker.internal"
 	},
 
 	// Configure tool-specific properties.
