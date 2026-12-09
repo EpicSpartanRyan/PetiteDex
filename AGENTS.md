@@ -124,7 +124,7 @@ database file, and nothing the user did not ask for.
   travels in the httpOnly `petitedex_session` cookie, with the
   `Authorization: Bearer` header as fallback.
 - The `users` table carries nullable `provider` and `provider_subject`;
-  `init_db()` adds the columns to an existing dev database. Password
+  the startup wiring adds the columns to an existing dev database. Password
   handling is untouched: social accounts store a random placeholder
   password, and the app has no password-login route.
 - Without `PETITEDEX_JWT_SECRET`, auth stays off and the auth routes
