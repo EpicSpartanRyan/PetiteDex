@@ -6,7 +6,7 @@ al entrar con un proveedor, y el JWT es solo la sesión.
 
 ## Qué necesita el usuario para entrar de verdad
 
-Todo son variables de entorno (ver `.env.example`). Ningún secreto va al
+Todo son variables de entorno (ver `.env.template`). Ningún secreto va al
 repo.
 
 1. **Secreto JWT** (obligatorio para que `/auth/*` funcione):

@@ -82,6 +82,7 @@
       "command": "echo 'FastVercel environment ready.'",
       "dependsOn": [
         "Skills and MCP Servers: Install",
+        "Templates: Instantiate",
         "FastVercel: Test"
       ],
       "dependsOrder": "sequence",
@@ -102,6 +103,16 @@
       "presentation": {
         "panel": "shared",
         "reveal": "always"
+      },
+      "problemMatcher": [],
+      "type": "shell"
+    },
+    {
+      "command": "set -Eeuo pipefail; created=0; while IFS= read -r -d '' template; do destination=\"${template%.template}\"; if [[ ! -e \"$destination\" ]]; then cp -- \"$template\" \"$destination\"; printf 'Created: %s\\n' \"$destination\"; ((created += 1)); fi; done < <(find . -type f -name '*.template' -print0); if (( created == 0 )); then echo 'All template files are already instantiated.'; else printf 'Instantiated %s template file(s).\\n' \"$created\"; fi",
+      "group": "git",
+      "label": "Templates: Instantiate",
+      "options": {
+        "cwd": "${workspaceFolder}"
       },
       "problemMatcher": [],
       "type": "shell"

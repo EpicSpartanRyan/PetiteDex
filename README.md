@@ -46,6 +46,6 @@ fastvercel/
 ├── pyproject.toml
 ├── requirements.txt
 ├── vercel.json
-├── .env.example
+├── .env.template
 └── README.md
 ```

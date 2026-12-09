@@ -13,4 +13,7 @@ __pycache__/
 .devcontainer/devcontainer-lock.json
 # Caché de pytest.
 .pytest_cache/
+# El .env real (con secretos) se crea desde .env.template con la tarea
+# "Templates: Instantiate" y nunca va al repo.
+.env
 
