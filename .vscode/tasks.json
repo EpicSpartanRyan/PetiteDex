@@ -83,6 +83,7 @@
       "dependsOn": [
         "Skills and MCP Servers: Install",
         "Templates: Instantiate",
+        "PetiteDex: Sync uv dependencies",
         "FastVercel: Test"
       ],
       "dependsOrder": "sequence",
