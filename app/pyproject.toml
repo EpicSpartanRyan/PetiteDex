@@ -10,6 +10,8 @@ dependencies = [
     "uvicorn",
     "jinja2",
     "python-multipart",
+    "python-jose[cryptography]",
+    "authlib",
 ]
 
 [project.optional-dependencies]

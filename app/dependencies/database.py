@@ -27,6 +27,25 @@ def get_engine():
 
 def init_db():
     SQLModel.metadata.create_all(get_engine())
+    _ensure_user_auth_columns(get_engine())
+
+
+def _ensure_user_auth_columns(engine):
+    """Migration-safe: create_all() never adds columns to an existing table,
+    so a dev database created before auth keeps working. Adds the two
+    nullable auth columns when they are missing; a no-op otherwise.
+    SQLite only: other engines get fresh tables from create_all()."""
+    if not str(engine.url).startswith("sqlite"):
+        return
+    with engine.begin() as conn:
+        existing = {
+            row[1] for row in conn.exec_driver_sql("PRAGMA table_info(users)")
+        }
+        for column in ("provider", "provider_subject"):
+            if column not in existing:
+                conn.exec_driver_sql(
+                    f"ALTER TABLE users ADD COLUMN {column} TEXT"
+                )
 
 @contextmanager
 def session_context():

@@ -9,6 +9,11 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "app"))
 
+# The auth graph is built at import time in main.py; the tests need a JWT
+# secret configured, or the auth routes answer 503. Test-only value: it
+# never leaves this process.
+os.environ.setdefault("PETITEDEX_JWT_SECRET", "test-only-jwt-secret-for-pytest")
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.pool import StaticPool

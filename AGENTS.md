@@ -18,12 +18,16 @@ database file, and nothing the user did not ask for.
 ## Agent skills
 
 - Skills live in `./.agents/skills/`, installed from the committed
-  `skills-lock.json` (12 skills). `.agents/` is gitignored. Restore with
+  `skills-lock.json` (25 skills). `.agents/` is gitignored. Restore with
   `npx skills install`, or the "Skills and MCP Servers: Install" task.
-- The 12 skills: `functional-core-imperative-shell` (the architecture skill,
+- The 25 skills: `functional-core-imperative-shell` (the architecture skill,
   see below); `tdd`, `diagnosing-bugs`, `code-review`, `implement`;
   `verification-before-completion`, `writing-plans`; `investigate-first`,
-  `safe-refactor`, `surgical-patch`, `caveman-commit`, `caveman-review`.
+  `safe-refactor`, `surgical-patch`, `caveman-commit`, `caveman-review`;
+  the frontend animation skills `gsap-core`, `gsap-timeline`,
+  `gsap-scrolltrigger`, `gsap-plugins`, `gsap-utils`, `gsap-react`,
+  `gsap-performance`, `gsap-frameworks`, `animejs`, `motion-framer`,
+  `lottie-animations`, `motion-director`, `web-motion-auditor`.
 - Read a skill's `SKILL.md` before using it. The skill file is the
   instruction.
 
@@ -38,7 +42,7 @@ database file, and nothing the user did not ask for.
 - Atomicity lives in the shell: one atomic step covers one value;
   multi-value changes need a transaction.
 - See the skill: `skills/functional-core-imperative-shell/SKILL.md`
-  (58 concepts).
+  (67 concepts).
 
 ## Templates
 
@@ -101,7 +105,30 @@ database file, and nothing the user did not ask for.
   `app/core/i18n.py`; the sidebar language select stores the choice in
   the `petitedex-lang` cookie.
 
-## MCP servers
+## Auth
+
+- Social login (Google, Facebook) + JWT, in `app/core/auth.py` (pure:
+  claims, expiry, profile mapping, state check; the `TokenService` and
+  `OAuthProvider` ports), `app/services/tokens.py` (python-jose HS256),
+  `app/services/oauth_providers.py` (Authlib adapter + provider registry),
+  `app/services/auth_graph.py` (composition root, built in `main.py` at
+  import time), `app/services/auth_users.py` (one-transaction link/create),
+  `app/dependencies/auth.py` (the `TokenServiceDep` / `ProvidersDep` /
+  `CurrentUserDep` seams) and `app/routes/auth.py` (`/auth/login`,
+  `/auth/callback`, `/auth/me`, `/auth/logout`). Full setup in
+  `AUTH_SETUP.md`.
+- The token service receives its secret by constructor; the OAuth clients
+  arrive injected and are never built inside a handler. A provider is a
+  config entry, not code.
+- Access tokens live 60 minutes; no refresh tokens in v1. The session
+  travels in the httpOnly `petitedex_session` cookie, with the
+  `Authorization: Bearer` header as fallback.
+- The `users` table carries nullable `provider` and `provider_subject`;
+  `init_db()` adds the columns to an existing dev database. Password
+  handling is untouched: social accounts store a random placeholder
+  password, and the app has no password-login route.
+- Without `PETITEDEX_JWT_SECRET`, auth stays off and the auth routes
+  answer 503/404; the rest of the app works as before.
 
 - Four servers, in the versioned `.vscode/cline_mcp_settings.json`,
   installed by the "MCP: Install Servers" task (it copies the file to

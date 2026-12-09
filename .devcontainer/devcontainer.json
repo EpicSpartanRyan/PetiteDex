@@ -12,7 +12,14 @@
 		// Node 22: lo necesitan `npx skills install` y el servidor MCP de Blackbox.
 		"ghcr.io/devcontainers/features/node:1": {
 			"version": "22"
-		}
+		},
+		// Docker fuera de Docker: reusa el daemon Docker del host dentro del
+		// contenedor, para que el panel Containers de VS Code conecte. El
+		// feature instala el CLI de Docker y monta el socket del host
+		// (/var/run/docker.sock -> /var/run/docker-host.sock) por sí mismo:
+		// no hace falta ni montar nada a mano ni instalar el CLI aparte.
+		// Solo surte efecto tras reconstruir el devcontainer.
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
 	},
 
 	// Configure tool-specific properties.
