@@ -2,11 +2,25 @@
 // README at: https://github.com/devcontainers/templates/tree/main/src/python
 {
 	"name": "FastVercel",
-	// Python 3.12, la versión recomendada para FastAPI y el default de Vercel.
-	"image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+	// Imagen oficial de Python 3.12 (Debian 12), la versión recomendada para
+	// FastAPI y el default de Vercel. Imagen genérica y muy adoptada, sin el
+	// repo APT de Yarn que traía la imagen de devcontainers y rompía el
+	// rebuild con NO_PUBKEY 62D54FD4003F6525.
+	"image": "python:3.12-bookworm",
 
 	// Features to add to the dev container. More info: https://containers.dev/features.
 	"features": {
+		// Crea el usuario no-root `vscode`: la imagen oficial de Python no
+		// trae usuario no-root como la de devcontainers. Sin zsh ni oh-my-zsh
+		// (bash + starship) y sin actualizar paquetes del SO en cada rebuild.
+		"ghcr.io/devcontainers/features/common-utils:2": {
+			"installZsh": false,
+			"installOhMyZsh": false,
+			"upgradePackages": false,
+			"username": "vscode",
+			"userUid": "1000",
+			"userGid": "1000"
+		},
 		"ghcr.io/devcontainers-extra/features/starship:1": {},
 		"ghcr.io/jsburckhardt/devcontainer-features/uv:1": {},
 		// Node 22: lo necesitan `npx skills install` y el servidor MCP de Blackbox.
@@ -88,8 +102,9 @@
 	// Use 'postCreateCommand' to run commands after the container is created.
 	// --no-install-project porque el proyecto es una app (layout plano, sin paquete
 	// fastvercel), no una librería: flit no puede empaquetarlo, solo se instalan las deps.
-	"postCreateCommand": "uv sync --project app --extra dev --no-install-project"
+	"postCreateCommand": "uv sync --project app --extra dev --no-install-project",
 
-	// Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
-	// "remoteUser": "root"
+	// El contenedor corre como el usuario no-root `vscode` creado por el
+	// feature common-utils. Nada de root.
+	"remoteUser": "vscode"
 }
