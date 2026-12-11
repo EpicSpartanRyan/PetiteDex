@@ -21,7 +21,7 @@ cryptography==51.0.1
     #   python-jose
 ecdsa==0.19.2
     # via python-jose
-fastapi==0.166.0
+fastapi==0.167.0
     # via fastvercel (app/pyproject.toml)
 h11==0.16.0
     # via uvicorn
