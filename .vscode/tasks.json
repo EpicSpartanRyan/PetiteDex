@@ -40,7 +40,7 @@
       "type": "shell"
     },
     {
-      "command": "set -Eeuo pipefail; npx skills install; uvx code-review-graph build; uvx --from \"semble[mcp]\" semble search \"users\" .",
+      "command": "set -Eeuo pipefail; npx skills install; uvx code-review-graph build; uvx --from \"semble[mcp]\" semble search \"users\" .; uv sync --project app --extra dev --no-install-project; (cd app && uvx library-skills install -y --all); mkdir -p .agents/skills; for d in app/.venv/lib/python*/site-packages/fastapi/.agents/skills/fastapi; do ln -sfn \"../../$d\" .agents/skills/fastapi; done",
       "dependsOn": [
         "MCP: Install Servers"
       ],
